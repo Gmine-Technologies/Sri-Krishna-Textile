@@ -281,6 +281,45 @@ async function init() {
     await pool.query("ALTER TABLE purchases ADD COLUMN payment_method VARCHAR(50) DEFAULT 'Cash'");
   } catch (_) {}
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS advertisements (
+      id VARCHAR(32) PRIMARY KEY,
+      title VARCHAR(191) NOT NULL,
+      eyebrow VARCHAR(120) DEFAULT 'Complete Your Traditional Look',
+      description TEXT,
+      cta_text VARCHAR(80) DEFAULT 'Explore on Instagram',
+      target_url VARCHAR(500) NOT NULL,
+      placement VARCHAR(60) NOT NULL DEFAULT 'all',
+      desktop_img VARCHAR(255) DEFAULT NULL,
+      mobile_img VARCHAR(255) DEFAULT NULL,
+      video_url VARCHAR(255) DEFAULT NULL,
+      gallery_imgs TEXT DEFAULT NULL,
+      is_active TINYINT(1) DEFAULT 1,
+      start_date VARCHAR(20) DEFAULT NULL,
+      end_date VARCHAR(20) DEFAULT NULL,
+      impressions INT NOT NULL DEFAULT 0,
+      clicks INT NOT NULL DEFAULT 0,
+      created VARCHAR(40),
+      updated VARCHAR(40),
+      INDEX ix_ads_active_placement (is_active, placement)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ad_images (
+      filename VARCHAR(191) PRIMARY KEY,
+      ad_id VARCHAR(32),
+      mime VARCHAR(64) NOT NULL,
+      data LONGBLOB NOT NULL,
+      created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX ix_ad_images_ad (ad_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  `);
+
+  try {
+    await pool.query('ALTER TABLE advertisements ADD COLUMN video_url VARCHAR(255) DEFAULT NULL');
+  } catch (_) {}
+
   return pool;
 }
 

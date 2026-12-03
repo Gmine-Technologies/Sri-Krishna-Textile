@@ -735,6 +735,210 @@ app.post('/api/admin/expenses', need, adm, wrap(async (q, s) => {
   s.status(201).json({ ok: true });
 }));
 
+// ---------- advertisements (brand collaborations) ----------
+const validAdUrl = u => {
+  const s = String(u || '').trim();
+  return /^https?:\/\/[^\s<>"]+$/i.test(s) ? s.slice(0, 500) : null;
+};
+
+async function saveAdImg(adId, slot, data) {
+  const m = /^data:(image\/(jpeg|png|webp|avif)|video\/(mp4|webm));base64,([A-Za-z0-9+/=]+)$/.exec(data || '');
+  if (!m) throw err(400, 'Media must be a JPEG, PNG, WebP, AVIF, MP4 or WebM data URL');
+  const buf = Buffer.from(m[4], 'base64');
+  if (buf.length > 12e6) throw err(413, 'Media too large (max 12 MB)');
+  const rawExt = m[2] || m[3];
+  const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+  const mime = m[1];
+  const f = `${adId}-${slot}-${Date.now()}-${crypto.randomInt(100, 999)}.${ext}`;
+  await db.run(
+    'INSERT INTO ad_images(filename, ad_id, mime, data) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE mime=VALUES(mime), data=VALUES(data)',
+    [f, adId, mime, buf]
+  );
+  return '/ad-media/' + f;
+}
+
+const rmAdImg = async u => {
+  if (u && u.startsWith('/ad-media/')) {
+    const f = path.basename(u);
+    try { await db.run('DELETE FROM ad_images WHERE filename=?', [f]); } catch (_) {}
+  }
+};
+
+const parseGallery = raw => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try { const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+};
+
+const mapAd = r => {
+  const imp = +r.impressions || 0;
+  const clk = +r.clicks || 0;
+  return {
+    id: r.id,
+    title: r.title,
+    eyebrow: r.eyebrow || 'Complete Your Traditional Look',
+    description: r.description || '',
+    cta_text: r.cta_text || 'Explore on Instagram',
+    target_url: r.target_url,
+    placement: r.placement || 'all',
+    desktop_img: r.desktop_img || null,
+    mobile_img: r.mobile_img || null,
+    video_url: r.video_url || null,
+    gallery_imgs: parseGallery(r.gallery_imgs),
+    is_active: Boolean(r.is_active),
+    start_date: r.start_date || '',
+    end_date: r.end_date || '',
+    impressions: imp,
+    clicks: clk,
+    ctr: imp > 0 ? +((clk / imp) * 100).toFixed(2) : 0,
+    created: r.created,
+    updated: r.updated
+  };
+};
+
+app.get('/api/ads', wrap(async (q, s) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await db.all(
+    'SELECT * FROM advertisements WHERE is_active=1 AND (start_date IS NULL OR start_date="" OR start_date<=?) AND (end_date IS NULL OR end_date="" OR end_date>=?) ORDER BY created ASC',
+    [today, today]
+  );
+  s.json(rows.map(mapAd));
+}));
+
+app.post('/api/ads/:id/impression', wrap(async (q, s) => {
+  await db.run('UPDATE advertisements SET impressions = impressions + 1 WHERE id=?', [q.params.id]);
+  s.json({ ok: true });
+}));
+
+app.post('/api/ads/:id/click', wrap(async (q, s) => {
+  await db.run('UPDATE advertisements SET clicks = clicks + 1 WHERE id=?', [q.params.id]);
+  s.json({ ok: true });
+}));
+
+app.get('/api/admin/ads', need, adm, wrap(async (q, s) => {
+  const rows = await db.all('SELECT * FROM advertisements ORDER BY created DESC');
+  s.json(rows.map(mapAd));
+}));
+
+app.post('/api/admin/ads', need, adm, wrap(async (q, s) => {
+  const b = q.body || {};
+  const title = String(b.title || '').trim().slice(0, 191);
+  const targetUrl = validAdUrl(b.target_url);
+  if (!title) throw err(400, 'Advertisement title is required');
+  if (!targetUrl) throw err(400, 'Valid external destination URL (https://...) is required');
+
+  const id = 'AD' + (1000 + crypto.randomInt(100, 9999));
+  const now = new Date().toISOString();
+  const desktopImg = b.desktop_img && /^data:/.test(b.desktop_img) ? await saveAdImg(id, 'desk', b.desktop_img) : (validAdUrl(b.desktop_img) || null);
+  const mobileImg = b.mobile_img && /^data:/.test(b.mobile_img) ? await saveAdImg(id, 'mob', b.mobile_img) : (validAdUrl(b.mobile_img) || null);
+  const videoUrl = b.video_url && /^data:/.test(b.video_url) ? await saveAdImg(id, 'vid', b.video_url) : ((typeof b.video_url === 'string' && b.video_url.startsWith('/videos/')) ? b.video_url : (validAdUrl(b.video_url) || null));
+
+  const rawGal = Array.isArray(b.gallery_imgs) ? b.gallery_imgs.slice(0, 6) : [];
+  const savedGal = [];
+  for (let i = 0; i < rawGal.length; i++) {
+    const g = rawGal[i];
+    if (g && /^data:/.test(g)) savedGal.push(await saveAdImg(id, 'gal' + i, g));
+    else if (g && typeof g === 'string' && (g.startsWith('/ad-media/') || validAdUrl(g))) savedGal.push(g);
+  }
+
+  await db.run(
+    'INSERT INTO advertisements(id,title,eyebrow,description,cta_text,target_url,placement,desktop_img,mobile_img,video_url,gallery_imgs,is_active,start_date,end_date,impressions,clicks,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?)',
+    [
+      id,
+      title,
+      String(b.eyebrow || 'Complete Your Traditional Look').trim().slice(0, 120),
+      String(b.description || '').trim().slice(0, 1000),
+      String(b.cta_text || 'Explore on Instagram').trim().slice(0, 80),
+      targetUrl,
+      String(b.placement || 'all').trim().slice(0, 60),
+      desktopImg,
+      mobileImg,
+      videoUrl,
+      savedGal.length ? JSON.stringify(savedGal) : null,
+      b.is_active === false || b.is_active === 0 ? 0 : 1,
+      b.start_date ? String(b.start_date).slice(0, 20) : null,
+      b.end_date ? String(b.end_date).slice(0, 20) : null,
+      now,
+      now
+    ]
+  );
+  const created = await db.get('SELECT * FROM advertisements WHERE id=?', [id]);
+  s.status(201).json(mapAd(created));
+}));
+
+app.put('/api/admin/ads/:id', need, adm, wrap(async (q, s) => {
+  const r = await db.get('SELECT * FROM advertisements WHERE id=?', [q.params.id]);
+  if (!r) throw err(404, 'Advertisement not found');
+  const b = q.body || {};
+  const n = { ...r };
+
+  if ('title' in b) {
+    const v = String(b.title || '').trim();
+    if (!v) throw err(400, 'Title is required');
+    n.title = v.slice(0, 191);
+  }
+  if ('eyebrow' in b) n.eyebrow = String(b.eyebrow || '').trim().slice(0, 120);
+  if ('description' in b) n.description = String(b.description || '').trim().slice(0, 1000);
+  if ('cta_text' in b) n.cta_text = String(b.cta_text || 'Explore on Instagram').trim().slice(0, 80);
+  if ('target_url' in b) {
+    const u = validAdUrl(b.target_url);
+    if (!u) throw err(400, 'Valid external destination URL (https://...) is required');
+    n.target_url = u;
+  }
+  if ('placement' in b) n.placement = String(b.placement || 'all').trim().slice(0, 60);
+  if ('is_active' in b) n.is_active = (b.is_active === false || b.is_active === 0) ? 0 : 1;
+  if ('start_date' in b) n.start_date = b.start_date ? String(b.start_date).slice(0, 20) : null;
+  if ('end_date' in b) n.end_date = b.end_date ? String(b.end_date).slice(0, 20) : null;
+
+  if ('desktop_img' in b) {
+    if (b.desktop_img === null || b.desktop_img === '') { await rmAdImg(r.desktop_img); n.desktop_img = null; }
+    else if (/^data:/.test(b.desktop_img)) { n.desktop_img = await saveAdImg(r.id, 'desk', b.desktop_img); await rmAdImg(r.desktop_img); }
+    else if (typeof b.desktop_img === 'string') { n.desktop_img = b.desktop_img; }
+  }
+  if ('mobile_img' in b) {
+    if (b.mobile_img === null || b.mobile_img === '') { await rmAdImg(r.mobile_img); n.mobile_img = null; }
+    else if (/^data:/.test(b.mobile_img)) { n.mobile_img = await saveAdImg(r.id, 'mob', b.mobile_img); await rmAdImg(r.mobile_img); }
+    else if (typeof b.mobile_img === 'string') { n.mobile_img = b.mobile_img; }
+  }
+  if ('video_url' in b) {
+    if (b.video_url === null || b.video_url === '') { await rmAdImg(r.video_url); n.video_url = null; }
+    else if (/^data:/.test(b.video_url)) { n.video_url = await saveAdImg(r.id, 'vid', b.video_url); await rmAdImg(r.video_url); }
+    else if (typeof b.video_url === 'string' && (b.video_url.startsWith('/videos/') || b.video_url.startsWith('/ad-media/') || validAdUrl(b.video_url))) { n.video_url = b.video_url; }
+  }
+  if ('gallery_imgs' in b && Array.isArray(b.gallery_imgs)) {
+    const oldGal = parseGallery(r.gallery_imgs);
+    const nextGal = [];
+    for (let i = 0; i < b.gallery_imgs.slice(0, 6).length; i++) {
+      const g = b.gallery_imgs[i];
+      if (g && /^data:/.test(g)) nextGal.push(await saveAdImg(r.id, 'gal' + i, g));
+      else if (g && typeof g === 'string' && (g.startsWith('/ad-media/') || validAdUrl(g))) nextGal.push(g);
+    }
+    for (const oldUrl of oldGal) {
+      if (!nextGal.includes(oldUrl)) await rmAdImg(oldUrl);
+    }
+    n.gallery_imgs = nextGal.length ? JSON.stringify(nextGal) : null;
+  }
+
+  n.updated = new Date().toISOString();
+  await db.run(
+    'UPDATE advertisements SET title=?,eyebrow=?,description=?,cta_text=?,target_url=?,placement=?,desktop_img=?,mobile_img=?,video_url=?,gallery_imgs=?,is_active=?,start_date=?,end_date=?,updated=? WHERE id=?',
+    [n.title, n.eyebrow, n.description, n.cta_text, n.target_url, n.placement, n.desktop_img, n.mobile_img, n.video_url, n.gallery_imgs, n.is_active, n.start_date, n.end_date, n.updated, r.id]
+  );
+  const updated = await db.get('SELECT * FROM advertisements WHERE id=?', [r.id]);
+  s.json(mapAd(updated));
+}));
+
+app.delete('/api/admin/ads/:id', need, adm, wrap(async (q, s) => {
+  const r = await db.get('SELECT * FROM advertisements WHERE id=?', [q.params.id]);
+  if (!r) throw err(404, 'Advertisement not found');
+  await rmAdImg(r.desktop_img);
+  await rmAdImg(r.mobile_img);
+  for (const g of parseGallery(r.gallery_imgs)) await rmAdImg(g);
+  await db.run('DELETE FROM ad_images WHERE ad_id=?', [r.id]);
+  await db.run('DELETE FROM advertisements WHERE id=?', [r.id]);
+  s.json({ ok: true });
+}));
+
 // Also provide direct product ID image endpoint from MySQL
 app.get('/api/products/:id/image', async (q, s) => {
   try {
@@ -812,6 +1016,26 @@ app.get('/uploads/:filename', async (q, s) => {
     }
   } catch (e) {
     console.error('MySQL image fetch error:', e.message);
+  }
+  s.status(404).send('Image not found in database');
+});
+
+app.get('/ad-media/:filename', async (q, s) => {
+  const filename = path.basename(q.params.filename);
+  try {
+    const row = await db.get('SELECT mime, data FROM ad_images WHERE filename=?', [filename]);
+    if (row && row.data) {
+      const buf = Buffer.isBuffer(row.data) ? row.data : Buffer.from(row.data);
+      s.set({
+        'Content-Type': row.mime || 'image/webp',
+        'Content-Length': buf.length,
+        'Cache-Control': 'public, max-age=86400',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      return s.send(buf);
+    }
+  } catch (e) {
+    console.error('MySQL ad image fetch error:', e.message);
   }
   s.status(404).send('Image not found in database');
 });

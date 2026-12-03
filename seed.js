@@ -33,6 +33,34 @@ module.exports = async function seed(db) {
     );
   }
 
+  const adCount = await db.get('SELECT COUNT(*) AS n FROM advertisements');
+  if (!adCount || adCount.n === 0) {
+    const nowIso = new Date().toISOString();
+    await db.run(
+      'INSERT INTO advertisements(id,title,eyebrow,description,cta_text,target_url,placement,video_url,is_active,impressions,clicks,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      [
+        'AD1001',
+        'Discover Elite Silver Jewel One',
+        'Complete Your Traditional Look',
+        'Explore elegant silver jewellery that complements your favourite silk sarees and traditional outfits.',
+        'Explore on Instagram',
+        'https://www.instagram.com/elite_silver_jewelone/',
+        'all',
+        '/videos/elite-silver-jewelone.mp4',
+        1,
+        0,
+        0,
+        nowIso,
+        nowIso
+      ]
+    );
+  } else {
+    await db.run(
+      'UPDATE advertisements SET video_url=? WHERE id=? AND (video_url IS NULL OR video_url="") AND (desktop_img IS NULL OR desktop_img="")',
+      ['/videos/elite-silver-jewelone.mp4', 'AD1001']
+    );
+  }
+
   const prodCount = await db.get('SELECT COUNT(*) AS n FROM products');
   if (prodCount && prodCount.n > 0) return;
 
