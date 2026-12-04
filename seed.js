@@ -37,7 +37,7 @@ module.exports = async function seed(db) {
   if (!adCount || adCount.n === 0) {
     const nowIso = new Date().toISOString();
     await db.run(
-      'INSERT INTO advertisements(id,title,eyebrow,description,cta_text,target_url,placement,video_url,is_active,impressions,clicks,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'INSERT INTO advertisements(id,title,eyebrow,description,cta_text,target_url,placement,desktop_img,video_url,is_active,impressions,clicks,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [
         'AD1001',
         'Discover Elite Silver Jewel One',
@@ -46,7 +46,8 @@ module.exports = async function seed(db) {
         'Explore on Instagram',
         'https://www.instagram.com/elite_silver_jewelone/',
         'all',
-        '/videos/elite-silver-jewelone.mp4',
+        '/images/zilara-jewelone-pamphlet.webp',
+        null,
         1,
         0,
         0,
@@ -56,8 +57,8 @@ module.exports = async function seed(db) {
     );
   } else {
     await db.run(
-      'UPDATE advertisements SET video_url=? WHERE id=? AND (video_url IS NULL OR video_url="") AND (desktop_img IS NULL OR desktop_img="")',
-      ['/videos/elite-silver-jewelone.mp4', 'AD1001']
+      'UPDATE advertisements SET video_url=NULL, desktop_img=COALESCE(NULLIF(desktop_img,""), ?) WHERE id=?',
+      ['/images/zilara-jewelone-pamphlet.webp', 'AD1001']
     );
   }
 

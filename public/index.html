@@ -54,6 +54,15 @@ nav{display:flex;gap:8px;margin-left:auto;margin-right:auto}nav a{padding:8px 12
 #hero.on .hb_layer{transform:scale(1)}
 #saree_tint{display:none}
 #hero_card{transition:all .4s cubic-bezier(.16,1,.3,1)}
+#hero_card svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+#hc_track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+#hc_track::-webkit-scrollbar{display:none}
+.hc-slide{flex:0 0 100%;width:100%;scroll-snap-align:start;box-sizing:border-box}
+.hc-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,162,74,0.22);font-size:11px;color:#f3d58a}
+.hc-nav button{background:rgba(201,162,74,0.18);color:#ffd700;border:1px solid rgba(201,162,74,0.35);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1}
+.hc-dots{display:flex;gap:6px;align-items:center}
+.hc-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35);cursor:pointer;transition:.2s}
+.hc-dots span.on{background:#ffd700;transform:scale(1.25)}
 @media(max-width:1100px){#hero_card{display:none !important}}
 #hero.on #hb{transform:scale(1)}
 #hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.3s}#hv.f{opacity:0}
@@ -374,27 +383,33 @@ function heroHTML(){return `<section id="hero" aria-roledescription="carousel" a
     </div>
   </div>
 </div>
-<div id="hero_card" class="hu" style="position:absolute;right:5%;top:50%;transform:translateY(-50%);z-index:6;width:290px;background:rgba(28,7,16,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,0.45);box-shadow:0 14px 40px rgba(0,0,0,0.6),0 0 24px rgba(201,162,74,0.2);border-radius:18px;padding:16px;color:#fff;transition:all .5s cubic-bezier(0.16,1,0.3,1)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span id="hc_badge" style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#ffd700;font-weight:600;background:rgba(201,162,74,0.18);padding:3px 10px;border-radius:20px;border:1px solid rgba(201,162,74,0.3)">${SL[0].pBadge}</span>
-    <span id="hc_color" style="font-size:11px;color:#fcecd2;font-weight:600">● ${SL[0].col}</span>
-  </div>
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-    <div id="hc_img_wrap" style="width:72px;height:92px;border-radius:10px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(201,162,74,0.5);background:#4a0a22;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.3)">
-      ${renderHeroCardArt(SL[0].pid, SL[0].col)}
-    </div>
-    <div style="flex:1;min-width:0">
-      <h4 id="hc_title" style="margin:0 0 4px;font-size:13.5px;font-family:'Playfair Display',serif;font-weight:700;line-height:1.3;color:#fff;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${SL[0].pName}</h4>
-      <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px">
-        <span id="hc_price" style="font-size:16px;font-weight:700;color:#ffd700">${inr(SL[0].pPrice)}</span>
-        <del id="hc_mrp" style="font-size:11.5px;color:rgba(255,255,255,0.6)">${inr(SL[0].pMrp)}</del>
+<div id="hero_card" class="hu" style="position:absolute;right:5%;top:50%;transform:translateY(-50%);z-index:6;width:290px;background:rgba(28,7,16,0.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,0.45);box-shadow:0 14px 40px rgba(0,0,0,0.6),0 0 24px rgba(201,162,74,0.2);border-radius:18px;padding:16px;color:#fff;transition:all .5s cubic-bezier(0.16,1,0.3,1)" onmouseenter="window._hcHover=true" onmouseleave="window._hcHover=false">
+  <div id="hc_track" aria-label="Featured saree and commercial partner showcase">
+    <div class="hc-slide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span id="hc_badge" style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#ffd700;font-weight:600;background:rgba(201,162,74,0.18);padding:3px 10px;border-radius:20px;border:1px solid rgba(201,162,74,0.3)">${SL[0].pBadge}</span>
+        <span id="hc_color" style="font-size:11px;color:#fcecd2;font-weight:600">● ${SL[0].col}</span>
       </div>
-      <span id="hc_disc" style="font-size:10.5px;font-weight:700;color:#ff6b8b;display:inline-block;margin-top:2px">${SL[0].pDisc}% OFF Limited Deal</span>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+        <div id="hc_img_wrap" style="width:72px;height:92px;border-radius:10px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(201,162,74,0.5);background:#4a0a22;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.3)">
+          ${renderHeroCardArt(SL[0].pid, SL[0].col)}
+        </div>
+        <div style="flex:1;min-width:0">
+          <h4 id="hc_title" style="margin:0 0 4px;font-size:13.5px;font-family:'Playfair Display',serif;font-weight:700;line-height:1.3;color:#fff;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${SL[0].pName}</h4>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px">
+            <span id="hc_price" style="font-size:16px;font-weight:700;color:#ffd700">${inr(SL[0].pPrice)}</span>
+            <del id="hc_mrp" style="font-size:11.5px;color:rgba(255,255,255,0.6)">${inr(SL[0].pMrp)}</del>
+          </div>
+          <span id="hc_disc" style="font-size:10.5px;font-weight:700;color:#ff6b8b;display:inline-block;margin-top:2px">${SL[0].pDisc}% OFF Limited Deal</span>
+        </div>
+      </div>
+      <div>
+        <a id="hc_view" href="#/product/${SL[0].pid}" class="btn" style="display:block;padding:9px 0;font-size:13px;font-weight:600;letter-spacing:0.3px;text-align:center;border-radius:20px;text-decoration:none;box-shadow:0 4px 14px rgba(214,36,110,0.4)">View Saree Details →</a>
+      </div>
     </div>
+    ${typeof renderHeroAdCard==='function'?renderHeroAdCard():''}
   </div>
-  <div>
-    <a id="hc_view" href="#/product/${SL[0].pid}" class="btn" style="display:block;padding:9px 0;font-size:13px;font-weight:600;letter-spacing:0.3px;text-align:center;border-radius:20px;text-decoration:none;box-shadow:0 4px 14px rgba(214,36,110,0.4)">View Saree Details →</a>
-  </div>
+  ${typeof getActiveAds==='function'&&getActiveAds('homepage').length?`<div class="hc-nav"><button type="button" aria-label="Previous card" onclick="hcScroll(0)">‹</button><div class="hc-dots"><span id="hcd0" class="on" onclick="hcScroll(0)"></span><span id="hcd1" onclick="hcScroll(1)"></span></div><button type="button" aria-label="Next card" onclick="hcScroll(1)">›</button></div>`:''}
 </div>
 <button class="ar l hu" aria-label="Previous slide" onclick="go(-1)">‹</button><button class="ar r hu" aria-label="Next slide" onclick="go(1)">›</button>
 <div id="dots" class="hu">${SL.map((_,i)=>`<button aria-label="Slide ${i+1}" data-i="${i}" onclick="go(0,${i})" class="${i?'':'on'}"></button>`).join('')}<button id="pz" aria-label="Pause slideshow" aria-pressed="false" onclick="pz(this)">❚❚</button></div><div id="fb" class="hu"><div><span class="fi">${I('shield')}</span><p>Premium Quality<small>Authentic &amp; Trusted</small></p></div><div><span class="fi">${I('truck')}</span><p>Fast Delivery<small>Across India</small></p></div><div id="sd">${I('down')}<span>Scroll Down</span></div><div><span class="fi">${I('ret')}</span><p>Easy Returns<small>Hassle Free</small></p></div><div><span class="fi">${I('head')}</span><p>24/7 Support<small>We're Always Here</small></p></div></div></section>`}
@@ -3616,6 +3631,445 @@ async function loadProducts(){
 async function loadOrders(){orders=user?await api('GET','/orders'):[]}
 async function loadAdmin(){const d=await api('GET','/admin/dashboard');ADMC.months=d.months;ADMC.cats=d.cats;ADMC.top=d.top;ADMC.customers=await api('GET','/admin/customers');await loadProducts();await loadOrders()}
 
+/* ---------- Brand Collaboration & Advertisement Engine ---------- */
+const DEFAULT_AD = {
+  id: 'AD1001',
+  title: 'Discover Elite Silver Jewel One',
+  eyebrow: 'Complete Your Traditional Look',
+  description: 'Explore elegant silver jewellery that complements your favourite silk sarees and traditional outfits.',
+  cta_text: 'Explore on Instagram',
+  target_url: 'https://www.instagram.com/elite_silver_jewelone/',
+  placement: 'all',
+  desktop_img: null,
+  mobile_img: null,
+  video_url: '/videos/elite-silver-jewelone.mp4',
+  gallery_imgs: [],
+  is_active: true,
+  start_date: '',
+  end_date: '',
+  impressions: 0,
+  clicks: 0,
+  ctr: 0
+};
+let ADS = (function(){ const s = ST('ads_local'); if(Array.isArray(s) && s.length){ s.forEach(a => { if(a.id === 'AD1001' && !('video_url' in a)) a.video_url = DEFAULT_AD.video_url; }); return s; } return [{ ...DEFAULT_AD }]; })();
+const adImpSent = new Set();
+const adDevice = () => innerWidth <= 640 ? 'mobile' : (innerWidth <= 1024 ? 'tablet' : 'desktop');
+const igIconSvg = () => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>';
+const esjEmblemSvg = () => `<img src="/images/elite-silver-jewelone-logo.webp" alt="Elite Silver Jewel One official logo" width="88" height="88" loading="lazy" decoding="async" style="width:88px;height:88px;object-fit:contain;border-radius:14px;background:#fff;padding:8px;border:1px solid #decbb6;margin-bottom:12px">`;
+const esjLogoBadge = () => `<img class="esj-logo-badge" src="/images/elite-silver-jewelone-logo.webp" alt="Elite Silver Jewel One logo" width="42" height="42" loading="lazy" decoding="async">`;
+const adImgSrc = u => (u && u.startsWith('/ad-media') && window.API_BASE) ? (window.API_BASE + u) : (u || '');
+
+async function loadAds(){
+  if(!API){
+    const local = ST('ads_local');
+    ADS = (Array.isArray(local) && local.length) ? local : [{ ...DEFAULT_AD }];
+    return ADS;
+  }
+  try{
+    const r = await api('GET','/ads');
+    if(Array.isArray(r)){
+      ADS = r;
+      ST('ads_local', r);
+    }
+  }catch(e){ console.warn('loadAds failed', e); }
+  return ADS;
+}
+
+async function loadAdminAds(){
+  if(!API){
+    const local = ST('ads_local');
+    ADMC.ads = (Array.isArray(local) && local.length) ? local : [{ ...DEFAULT_AD }];
+    return ADMC.ads;
+  }
+  try{
+    ADMC.ads = await api('GET','/admin/ads');
+  }catch(e){
+    ADMC.ads = ADS;
+  }
+  return ADMC.ads;
+}
+
+function getActiveAds(placement){
+  const today = new Date().toISOString().slice(0, 10);
+  const src = Array.isArray(ADS) ? ADS : [];
+  return src.filter(ad => {
+    if(!ad || !ad.is_active) return false;
+    if(ad.start_date && ad.start_date > today) return false;
+    if(ad.end_date && ad.end_date < today) return false;
+    const pl = String(ad.placement || 'all').toLowerCase().split(',').map(s=>s.trim());
+    return pl.includes('all') || pl.includes(placement);
+  });
+}
+
+function trackAdImpression(id, title, placement){
+  const key = id + ':' + placement;
+  if(adImpSent.has(key)) return;
+  adImpSent.add(key);
+  if(typeof window.gtag === 'function'){
+    window.gtag('event', 'jewellery_ad_impression', {
+      ad_id: id,
+      campaign_name: title,
+      placement: placement,
+      device_category: adDevice()
+    });
+  }
+  if(API){
+    fetch((window.API_BASE||'') + '/api/ads/' + encodeURIComponent(id) + '/impression', { method:'POST', keepalive:true }).catch(()=>{});
+  }else{
+    const list = ST('ads_local') || [{ ...DEFAULT_AD }];
+    const item = list.find(x=>x.id===id);
+    if(item){ item.impressions = (+item.impressions||0) + 1; item.ctr = item.impressions ? +(((+item.clicks||0)/item.impressions)*100).toFixed(2) : 0; ST('ads_local', list); ADS = list; }
+  }
+}
+
+function trackAdClick(id, title, placement){
+  const dev = adDevice();
+  if(typeof window.gtag === 'function'){
+    window.gtag('event', 'jewellery_ad_click', {
+      ad_id: id,
+      campaign_name: title,
+      placement: placement,
+      device_category: dev
+    });
+    window.gtag('event', 'instagram_profile_visit_click', {
+      ad_id: id,
+      campaign_name: title,
+      placement: placement,
+      device_category: dev,
+      referral_destination: 'instagram'
+    });
+  }
+  if(API){
+    const url = (window.API_BASE||'') + '/api/ads/' + encodeURIComponent(id) + '/click';
+    if(navigator.sendBeacon){ try{ navigator.sendBeacon(url); return; }catch(_){} }
+    fetch(url, { method:'POST', keepalive:true }).catch(()=>{});
+  }else{
+    const list = ST('ads_local') || [{ ...DEFAULT_AD }];
+    const item = list.find(x=>x.id===id);
+    if(item){ item.clicks = (+item.clicks||0) + 1; item.ctr = item.impressions ? +((item.clicks/item.impressions)*100).toFixed(2) : 0; ST('ads_local', list); ADS = list; }
+  }
+}
+
+function observeAdImpressions(){
+  const els = $$('[data-ad-id]');
+  if(!els.length) return;
+  if(!('IntersectionObserver' in window)){
+    els.forEach(el => trackAdImpression(el.dataset.adId, el.dataset.adTitle, el.dataset.adPlacement));
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if(en.isIntersecting){
+        const el = en.target;
+        trackAdImpression(el.dataset.adId, el.dataset.adTitle, el.dataset.adPlacement);
+        io.unobserve(el);
+      }
+    });
+  }, { threshold: 0.25 });
+  els.forEach(el => io.observe(el));
+}
+
+function renderJewelleryAd(placement, opts = {}){
+  const list = getActiveAds(placement);
+  if(!list.length) return '';
+  const ad = opts.ad || list[0];
+  const title = esc(ad.title || 'Discover Elite Silver Jewel One');
+  const eyebrow = esc(ad.eyebrow || 'Complete Your Traditional Look');
+  const desc = esc(ad.description || 'Explore elegant silver jewellery that complements your favourite silk sarees and traditional outfits.');
+  const cta = esc(ad.cta_text || 'Explore on Instagram');
+  const url = esc(ad.target_url || 'https://www.instagram.com/elite_silver_jewelone/');
+  const desk = adImgSrc(ad.desktop_img);
+  const mob = adImgSrc(ad.mobile_img) || desk;
+  const vid = adImgSrc(ad.video_url);
+  const gal = Array.isArray(ad.gallery_imgs) ? ad.gallery_imgs.filter(Boolean) : [];
+  const clickAttr = `onclick="trackAdClick('${esc(ad.id)}','${title}','${esc(placement)}')"`;
+  const dataAttr = `data-ad-id="${esc(ad.id)}" data-ad-title="${title}" data-ad-placement="${esc(placement)}"`;
+
+  if(opts.compact){
+    const thumb = mob || desk;
+    const thumbHtml = vid
+      ? `<video src="${esc(vid)}" autoplay muted loop playsinline preload="metadata" aria-label="${title} preview video"></video>`
+      : (thumb ? `<img src="${esc(thumb)}" alt="${title} silver jewellery" width="64" height="64" loading="lazy" decoding="async">` : esjEmblemSvg());
+    return `<aside class="esj-compact" aria-label="Featured jewellery partner" ${dataAttr}>
+      <div class="esj-compact-thumb">${thumbHtml}</div>
+      <div class="esj-compact-info">
+        <div class="esj-meta" style="margin-bottom:4px">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Partner Brand</span></div>
+        <h3 class="esj-title">${title}</h3>
+        <p class="esj-desc">${desc}</p>
+      </div>
+      <a class="esj-cta" href="${url}" target="_blank" rel="noopener noreferrer sponsored" ${clickAttr}>${igIconSvg()}<span>${cta}</span></a>
+    </aside>`;
+  }
+
+  const mediaHtml = vid
+    ? `<video class="esj-video" src="${esc(vid)}" autoplay muted loop playsinline controls preload="metadata" aria-label="${title} showcase video"></video>`
+    : ((desk || mob)
+      ? `${desk ? `<img class="esj-img-desk" src="${esc(desk)}" alt="${title} — traditional silver jewellery collection" loading="lazy" decoding="async">` : ''}
+         ${mob ? `<img class="esj-img-mob" src="${esc(mob)}" alt="${title} — traditional silver jewellery collection" loading="lazy" decoding="async">` : ''}`
+      : `<div class="esj-emblem">${esjEmblemSvg()}<div class="esj-emblem-name">Elite Silver Jewel One</div><div class="esj-emblem-sub">Curated Silver Jewellery</div></div>`);
+
+  const galHtml = gal.length
+    ? `<div class="esj-gal" aria-label="Elite Silver Jewel One gallery">${gal.map((g, i) => `<div class="esj-gal-item"><img src="${esc(adImgSrc(g))}" alt="${title} jewellery piece ${i+1}" loading="lazy" decoding="async"></div>`).join('')}</div>`
+    : '';
+
+  const cardHtml = `<article class="esj-card ${opts.wrapperClass||''}" aria-label="Featured partner: ${title}" ${dataAttr}>
+    <div class="esj-body">
+      <div class="esj-meta">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Jewellery Partner</span></div>
+      <h2 class="esj-title">${title}</h2>
+      <p class="esj-desc">${desc}</p>
+      <div class="esj-actions">
+        <a class="esj-cta" href="${url}" target="_blank" rel="noopener noreferrer sponsored" ${clickAttr}>${igIconSvg()}<span>${cta}</span></a>
+        <span class="esj-handle">@elite_silver_jewelone</span>
+      </div>
+      ${galHtml}
+    </div>
+    <div class="esj-media">${mediaHtml}</div>
+  </article>`;
+
+  return opts.wrapSection === false ? cardHtml : `<section class="esj-sec" aria-label="Jewellery Brand Collaboration">${cardHtml}</section>`;
+}
+
+function processAdImage(f, cb){
+  if(!f) return;
+  if(f.size <= 4 * 1024 * 1024){
+    const r = new FileReader();
+    r.onload = () => cb(r.result);
+    r.readAsDataURL(f);
+    return;
+  }
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const maxDim = 1920;
+      const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * scale);
+      c.height = Math.round(im.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, 0, 0, c.width, c.height);
+      const webp = c.toDataURL('image/webp', 0.85);
+      cb(webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/jpeg', 0.88));
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function aAds(){
+  const list = (API ? (ADMC.ads || ADS) : (ST('ads_local') || [{ ...DEFAULT_AD }])) || [];
+  const totImp = list.reduce((a,x)=>a+(+x.impressions||0),0);
+  const totClk = list.reduce((a,x)=>a+(+x.clicks||0),0);
+  const avgCtr = totImp ? ((totClk/totImp)*100).toFixed(2) : '0.00';
+  const plLabel = p => ({all:'All Placements',homepage:'Homepage Hero Below',wedding:'Wedding Collections',product:'Saree Product Pages'})[p] || p;
+
+  return `<div>
+    <div class="kp">
+      <div><span>Active Campaigns</span><b>${list.filter(x=>x.is_active).length}</b></div>
+      <div><span>Total Impressions</span><b>${totImp.toLocaleString('en-IN')}</b></div>
+      <div><span>Referral Clicks</span><b>${totClk.toLocaleString('en-IN')}</b></div>
+      <div><span>Overall CTR</span><b>${avgCtr}%</b></div>
+    </div>
+    <div class="bar" style="justify-content:space-between">
+      <div><h3 style="margin:0">Brand Collaboration & Advertisements</h3><small style="opacity:.75">Manage promotional banners, scheduling, placements, and referral performance.</small></div>
+      <button type="button" class="btn" onclick="editAdModal()">+ Add Advertisement</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Campaign</th><th>Placement</th><th>Schedule</th><th>Status</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Actions</th></tr></thead>
+        <tbody>${list.map(ad => {
+          const imp = +ad.impressions||0, clk = +ad.clicks||0, ctr = imp ? ((clk/imp)*100).toFixed(2)+'%' : '0.00%';
+          const sched = (ad.start_date || ad.end_date) ? `${ad.start_date||'Now'} → ${ad.end_date||'Ongoing'}` : 'Always active';
+          return `<tr>
+            <td><b>${esc(ad.title)}</b><br><small style="opacity:.75">${esc(ad.eyebrow)}</small><br><a href="${esc(ad.target_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--mag);font-size:12px">${esc(ad.target_url)}</a></td>
+            <td><span class="tag">${esc(plLabel(ad.placement))}</span></td>
+            <td><small>${esc(sched)}</small></td>
+            <td><button type="button" class="rb ${ad.is_active?'on':''}" style="padding:4px 12px;font-size:12px" onclick="toggleAdActive('${esc(ad.id)}')">${ad.is_active?'Active':'Disabled'}</button></td>
+            <td>${imp.toLocaleString('en-IN')}</td>
+            <td>${clk.toLocaleString('en-IN')}</td>
+            <td><b>${ctr}</b></td>
+            <td style="white-space:nowrap">
+              <button type="button" class="btn o" style="padding:4px 10px;font-size:12px;margin-right:4px" onclick="previewAdModal('${esc(ad.id)}')">Preview</button>
+              <button type="button" class="btn o" style="padding:4px 10px;font-size:12px;margin-right:4px" onclick="editAdModal('${esc(ad.id)}')">Edit</button>
+              <button type="button" onclick="deleteAdItem('${esc(ad.id)}')" style="background:none;color:#b3122a;font-size:12px;cursor:pointer">Delete</button>
+            </td>
+          </tr>`;
+        }).join('')||'<tr><td colspan="8">No advertisements configured yet.</td></tr>'}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+async function toggleAdActive(id){
+  const list = API ? (ADMC.ads || ADS) : (ST('ads_local') || [{ ...DEFAULT_AD }]);
+  const ad = list.find(x=>x.id===id);
+  if(!ad) return;
+  const next = !ad.is_active;
+  if(API){
+    try{ await api('PUT','/admin/ads/'+encodeURIComponent(id),{is_active:next}); await loadAdminAds(); await loadAds(); toast('Campaign status updated ✓'); route(); }
+    catch(e){ toast(e.message); }
+  }else{
+    ad.is_active = next; ST('ads_local', list); ADS = list; toast('Campaign status updated ✓'); route();
+  }
+}
+
+async function deleteAdItem(id){
+  if(!confirm('Delete this advertisement campaign?')) return;
+  if(API){
+    try{ await api('DELETE','/admin/ads/'+encodeURIComponent(id)); await loadAdminAds(); await loadAds(); toast('Advertisement deleted ✓'); route(); }
+    catch(e){ toast(e.message); }
+  }else{
+    const list = (ST('ads_local') || [{ ...DEFAULT_AD }]).filter(x=>x.id!==id);
+    ST('ads_local', list); ADS = list; toast('Advertisement deleted ✓'); route();
+  }
+}
+
+function previewAdModal(id){
+  const list = API ? (ADMC.ads || ADS) : (ST('ads_local') || [{ ...DEFAULT_AD }]);
+  const ad = list.find(x=>x.id===id);
+  if(!ad) return;
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.setAttribute('role','dialog');
+  m.setAttribute('aria-modal','true');
+  m.innerHTML = `<div style="max-width:920px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Advertisement Preview</h3><button type="button" class="btn o" style="padding:5px 12px" id="adpx">Close</button></div>
+    <p class="sub" style="margin-bottom:12px">Homepage / Wedding Banner Preview:</p>
+    ${renderJewelleryAd('preview', { ad, wrapSection: false })}
+    <p class="sub" style="margin:18px 0 8px">Product Page Compact Preview:</p>
+    ${renderJewelleryAd('preview', { ad, compact: true })}
+  </div>`;
+  document.body.append(m);
+  $('#adpx').onclick = () => m.remove();
+  m.onkeydown = e => { if(e.key === 'Escape') m.remove(); };
+}
+
+function editAdModal(id){
+  const list = API ? (ADMC.ads || ADS) : (ST('ads_local') || [{ ...DEFAULT_AD }]);
+  const existing = id ? list.find(x=>x.id===id) : null;
+  const ad = existing ? { ...existing } : { ...DEFAULT_AD, id:'', title:'', eyebrow:'Complete Your Traditional Look', description:'', cta_text:'Explore on Instagram', target_url:'https://www.instagram.com/elite_silver_jewelone/', placement:'all', desktop_img:null, mobile_img:null, video_url:null, gallery_imgs:[], is_active:true, start_date:'', end_date:'' };
+  let deskData = ad.desktop_img || null;
+  let mobData = ad.mobile_img || null;
+  let vidData = ad.video_url || null;
+  let galData = Array.isArray(ad.gallery_imgs) ? [...ad.gallery_imgs] : [];
+
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.setAttribute('role','dialog');
+  m.setAttribute('aria-modal','true');
+  m.innerHTML = `<div class="panel" style="max-width:620px;max-height:92vh;overflow-y:auto">
+    <h3>${existing ? 'Edit Advertisement' : 'Create Advertisement'}</h3>
+    <label>Eyebrow / Sub-heading</label><input id="ad_eye" value="${esc(ad.eyebrow)}">
+    <label>Campaign Title</label><input id="ad_title" value="${esc(ad.title)}" placeholder="e.g. Discover Elite Silver Jewel One">
+    <label>Description</label><textarea id="ad_desc" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d9c3b4;font:inherit">${esc(ad.description)}</textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>CTA Button Text</label><input id="ad_cta" value="${esc(ad.cta_text)}"></div>
+      <div><label>Placement</label><select id="ad_pl"><option value="all" ${ad.placement==='all'?'selected':''}>All Placements</option><option value="homepage" ${ad.placement==='homepage'?'selected':''}>Homepage Hero Below</option><option value="wedding" ${ad.placement==='wedding'?'selected':''}>Wedding Collections</option><option value="product" ${ad.placement==='product'?'selected':''}>Saree Product Pages</option></select></div>
+    </div>
+    <label>External Destination URL</label><input id="ad_url" type="url" value="${esc(ad.target_url)}" placeholder="https://www.instagram.com/elite_silver_jewelone/">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div><label>Start Date (optional)</label><input id="ad_sd" type="date" value="${esc(ad.start_date||'')}"></div>
+      <div><label>End Date (optional)</label><input id="ad_ed" type="date" value="${esc(ad.end_date||'')}"></div>
+      <div><label>Status</label><select id="ad_act"><option value="1" ${ad.is_active?'selected':''}>Active</option><option value="0" ${!ad.is_active?'selected':''}>Disabled</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+      <div><label>Desktop Banner (WebP/PNG/JPG)</label><input type="file" id="ad_df" accept="image/*"><small id="ad_ds">${deskData?'Banner attached':'No desktop banner'}</small> ${deskData?'<button type="button" id="ad_dr" style="background:none;color:#b3122a;font-size:11px">Remove</button>':''}</div>
+      <div><label>Mobile Banner (WebP/PNG/JPG)</label><input type="file" id="ad_mf" accept="image/*"><small id="ad_ms">${mobData?'Banner attached':'No mobile banner'}</small> ${mobData?'<button type="button" id="ad_mr" style="background:none;color:#b3122a;font-size:11px">Remove</button>':''}</div>
+    </div>
+    <div style="margin-top:8px">
+      <label>Promotional Video (MP4/WebM, optional)</label>
+      <input type="file" id="ad_vf" accept="video/mp4,video/webm">
+      <small id="ad_vs">${vidData?'Video attached ('+esc(String(vidData).slice(0,40))+')':'No video attached'}</small>
+      ${vidData?'<button type="button" id="ad_vr" style="background:none;color:#b3122a;font-size:11px;margin-left:8px">Remove video</button>':''}
+    </div>
+    <div style="margin-top:8px">
+      <label>Approved Jewellery Gallery Photos (up to 6)</label>
+      <input type="file" id="ad_gf" accept="image/*" multiple>
+      <small id="ad_gs">${galData.length} photo(s) attached</small>
+      ${galData.length?'<button type="button" id="ad_gr" style="background:none;color:#b3122a;font-size:11px;margin-left:8px">Clear gallery</button>':''}
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn" id="ad_save">Save Campaign</button>
+      <button type="button" class="btn o" id="ad_prev">Live Preview</button>
+      <button type="button" class="btn o" id="ad_cancel">Cancel</button>
+    </div>
+    <div id="ad_prev_box" style="margin-top:16px"></div>
+  </div>`;
+  document.body.append(m);
+
+  $('#ad_df').onchange = e => { const f=e.target.files[0]; if(f) processAdImage(f, d=>{ deskData=d; $('#ad_ds').textContent='New desktop banner ready'; }); };
+  $('#ad_mf').onchange = e => { const f=e.target.files[0]; if(f) processAdImage(f, d=>{ mobData=d; $('#ad_ms').textContent='New mobile banner ready'; }); };
+  $('#ad_vf').onchange = e => { const f=e.target.files[0]; if(!f)return; if(f.size>12*1024*1024)return toast('Video must be under 12 MB'); const r=new FileReader(); r.onload=()=>{ vidData=r.result; $('#ad_vs').textContent='New video ready ('+f.name+')'; }; r.readAsDataURL(f); };
+  if($('#ad_vr')) $('#ad_vr').onclick = () => { vidData = null; $('#ad_vs').textContent = 'Video removed'; };
+  $('#ad_gf').onchange = e => {
+    const files = Array.from(e.target.files || []).slice(0, 6);
+    if(!files.length) return;
+    galData = [];
+    let done = 0;
+    files.forEach(f => processAdImage(f, d => {
+      galData.push(d);
+      if(++done === files.length) $('#ad_gs').textContent = galData.length + ' photo(s) ready';
+    }));
+  };
+  if($('#ad_dr')) $('#ad_dr').onclick = () => { deskData = null; $('#ad_ds').textContent = 'Removed'; };
+  if($('#ad_mr')) $('#ad_mr').onclick = () => { mobData = null; $('#ad_ms').textContent = 'Removed'; };
+  if($('#ad_gr')) $('#ad_gr').onclick = () => { galData = []; $('#ad_gs').textContent = 'Gallery cleared'; };
+
+  const gather = () => ({
+    eyebrow: $('#ad_eye').value.trim() || 'Complete Your Traditional Look',
+    title: $('#ad_title').value.trim(),
+    description: $('#ad_desc').value.trim(),
+    cta_text: $('#ad_cta').value.trim() || 'Explore on Instagram',
+    target_url: $('#ad_url').value.trim(),
+    placement: $('#ad_pl').value,
+    start_date: $('#ad_sd').value,
+    end_date: $('#ad_ed').value,
+    is_active: $('#ad_act').value === '1',
+    desktop_img: deskData,
+    mobile_img: mobData,
+    video_url: vidData,
+    gallery_imgs: galData
+  });
+
+  $('#ad_prev').onclick = () => {
+    const draft = { ...ad, ...gather(), id: ad.id || 'PREVIEW' };
+    $('#ad_prev_box').innerHTML = renderJewelleryAd('preview', { ad: draft, wrapSection: false });
+  };
+  $('#ad_cancel').onclick = () => m.remove();
+  m.onkeydown = e => { if(e.key === 'Escape') m.remove(); };
+
+  $('#ad_save').onclick = async () => {
+    const payload = gather();
+    if(!payload.title) return toast('Campaign title is required');
+    if(!/^https?:\/\/[^\s<>"]+$/i.test(payload.target_url)) return toast('Enter a valid destination URL (https://...)');
+    if(API){
+      try{
+        if(existing) await api('PUT','/admin/ads/'+encodeURIComponent(existing.id), payload);
+        else await api('POST','/admin/ads', payload);
+        await loadAdminAds();
+        await loadAds();
+        m.remove();
+        toast('Advertisement saved ✓');
+        route();
+      }catch(err){ toast(err.message); }
+    }else{
+      const nextList = ST('ads_local') || [{ ...DEFAULT_AD }];
+      if(existing){
+        const idx = nextList.findIndex(x=>x.id===existing.id);
+        if(idx>=0) nextList[idx] = { ...nextList[idx], ...payload };
+      }else{
+        nextList.unshift({ ...payload, id:'AD'+Date.now().toString().slice(-4), impressions:0, clicks:0, ctr:0 });
+      }
+      ST('ads_local', nextList);
+      ADS = nextList;
+      m.remove();
+      toast('Advertisement saved ✓');
+      route();
+    }
+  };
+}
 function createProd(p){P.unshift(p);ADD.push(p);ST('addp',ADD)}
 function logout(){user=null;ST('user',null);TOK=null;ST('tok',null);adminUnlocked=false;if(API){orders=[];loadProducts().then(()=>route())}else route()}
 function expForm(){const ym=new Date().toISOString().slice(0,7);return `<div class="panel" style="margin-top:20px"><h3>Record a monthly expense</h3><div class="bar"><input type="month" id="ex1" aria-label="Month" value="${ym}"><select id="ex2" aria-label="Expense type"><option>Rent</option><option>Salaries</option><option>Marketing</option><option>Other</option></select><input type="number" id="ex3" min="1" aria-label="Amount in rupees" placeholder="Amount ₹"><button type="button" class="btn" onclick="addExp()">Add expense</button></div><small>Shipping is estimated at 3% of sales.</small></div>`}
