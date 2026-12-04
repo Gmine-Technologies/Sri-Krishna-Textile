@@ -54,6 +54,15 @@ nav{display:flex;gap:8px;margin-left:auto;margin-right:auto}nav a{padding:8px 12
 #hero.on .hb_layer{transform:scale(1)}
 #saree_tint{display:none}
 #hero_card{transition:all .4s cubic-bezier(.16,1,.3,1)}
+#hero_card svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+#hc_track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+#hc_track::-webkit-scrollbar{display:none}
+.hc-slide{flex:0 0 100%;width:100%;scroll-snap-align:start;box-sizing:border-box}
+.hc-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,162,74,0.22);font-size:11px;color:#f3d58a}
+.hc-nav button{background:rgba(201,162,74,0.18);color:#ffd700;border:1px solid rgba(201,162,74,0.35);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1}
+.hc-dots{display:flex;gap:6px;align-items:center}
+.hc-dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35);cursor:pointer;transition:.2s}
+.hc-dots span.on{background:#ffd700;transform:scale(1.25)}
 @media(max-width:1100px){#hero_card{display:none !important}}
 #hero.on #hb{transform:scale(1)}
 #hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.3s}#hv.f{opacity:0}
@@ -417,27 +426,33 @@ function heroHTML(){return `<section id="hero" aria-roledescription="carousel" a
     </div>
   </div>
 </div>
-<div id="hero_card" class="hu" style="position:absolute;right:5%;top:50%;transform:translateY(-50%);z-index:6;width:290px;background:rgba(28,7,16,0.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,0.45);box-shadow:0 14px 40px rgba(0,0,0,0.6),0 0 24px rgba(201,162,74,0.2);border-radius:18px;padding:16px;color:#fff;transition:all .5s cubic-bezier(0.16,1,0.3,1)">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span id="hc_badge" style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#ffd700;font-weight:600;background:rgba(201,162,74,0.18);padding:3px 10px;border-radius:20px;border:1px solid rgba(201,162,74,0.3)">${SL[0].pBadge}</span>
-    <span id="hc_color" style="font-size:11px;color:#fcecd2;font-weight:600">● ${SL[0].col}</span>
-  </div>
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-    <div id="hc_img_wrap" style="width:72px;height:92px;border-radius:10px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(201,162,74,0.5);background:#4a0a22;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.3)">
-      ${renderHeroCardArt(SL[0].pid, SL[0].col)}
-    </div>
-    <div style="flex:1;min-width:0">
-      <h4 id="hc_title" style="margin:0 0 4px;font-size:13.5px;font-family:'Playfair Display',serif;font-weight:700;line-height:1.3;color:#fff;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${SL[0].pName}</h4>
-      <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px">
-        <span id="hc_price" style="font-size:16px;font-weight:700;color:#ffd700">${inr(SL[0].pPrice)}</span>
-        <del id="hc_mrp" style="font-size:11.5px;color:rgba(255,255,255,0.6)">${inr(SL[0].pMrp)}</del>
+<div id="hero_card" class="hu" style="position:absolute;right:5%;top:50%;transform:translateY(-50%);z-index:6;width:290px;background:rgba(28,7,16,0.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,0.45);box-shadow:0 14px 40px rgba(0,0,0,0.6),0 0 24px rgba(201,162,74,0.2);border-radius:18px;padding:16px;color:#fff;transition:all .5s cubic-bezier(0.16,1,0.3,1)" onmouseenter="window._hcHover=true" onmouseleave="window._hcHover=false">
+  <div id="hc_track" aria-label="Featured saree and commercial partner showcase">
+    <div class="hc-slide">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span id="hc_badge" style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#ffd700;font-weight:600;background:rgba(201,162,74,0.18);padding:3px 10px;border-radius:20px;border:1px solid rgba(201,162,74,0.3)">${SL[0].pBadge}</span>
+        <span id="hc_color" style="font-size:11px;color:#fcecd2;font-weight:600">● ${SL[0].col}</span>
       </div>
-      <span id="hc_disc" style="font-size:10.5px;font-weight:700;color:#ff6b8b;display:inline-block;margin-top:2px">${SL[0].pDisc}% OFF Limited Deal</span>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+        <div id="hc_img_wrap" style="width:72px;height:92px;border-radius:10px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(201,162,74,0.5);background:#4a0a22;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.3)">
+          ${renderHeroCardArt(SL[0].pid, SL[0].col)}
+        </div>
+        <div style="flex:1;min-width:0">
+          <h4 id="hc_title" style="margin:0 0 4px;font-size:13.5px;font-family:'Playfair Display',serif;font-weight:700;line-height:1.3;color:#fff;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${SL[0].pName}</h4>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px">
+            <span id="hc_price" style="font-size:16px;font-weight:700;color:#ffd700">${inr(SL[0].pPrice)}</span>
+            <del id="hc_mrp" style="font-size:11.5px;color:rgba(255,255,255,0.6)">${inr(SL[0].pMrp)}</del>
+          </div>
+          <span id="hc_disc" style="font-size:10.5px;font-weight:700;color:#ff6b8b;display:inline-block;margin-top:2px">${SL[0].pDisc}% OFF Limited Deal</span>
+        </div>
+      </div>
+      <div>
+        <a id="hc_view" href="#/product/${SL[0].pid}" class="btn" style="display:block;padding:9px 0;font-size:13px;font-weight:600;letter-spacing:0.3px;text-align:center;border-radius:20px;text-decoration:none;box-shadow:0 4px 14px rgba(214,36,110,0.4)">View Saree Details →</a>
+      </div>
     </div>
+    ${typeof renderHeroAdCard==='function'?renderHeroAdCard():''}
   </div>
-  <div>
-    <a id="hc_view" href="#/product/${SL[0].pid}" class="btn" style="display:block;padding:9px 0;font-size:13px;font-weight:600;letter-spacing:0.3px;text-align:center;border-radius:20px;text-decoration:none;box-shadow:0 4px 14px rgba(214,36,110,0.4)">View Saree Details →</a>
-  </div>
+  ${typeof getActiveAds==='function'&&getActiveAds('homepage').length?`<div class="hc-nav"><button type="button" aria-label="Previous card" onclick="hcScroll(0)">‹</button><div class="hc-dots"><span id="hcd0" class="on" onclick="hcScroll(0)"></span><span id="hcd1" onclick="hcScroll(1)"></span></div><button type="button" aria-label="Next card" onclick="hcScroll(1)">›</button></div>`:''}
 </div>
 <button class="ar l hu" aria-label="Previous slide" onclick="go(-1)">‹</button><button class="ar r hu" aria-label="Next slide" onclick="go(1)">›</button>
 <div id="dots" class="hu">${SL.map((_,i)=>`<button aria-label="Slide ${i+1}" data-i="${i}" onclick="go(0,${i})" class="${i?'':'on'}"></button>`).join('')}<button id="pz" aria-label="Pause slideshow" aria-pressed="false" onclick="pz(this)">❚❚</button></div><div id="fb" class="hu"><div><span class="fi">${I('shield')}</span><p>Premium Quality<small>Authentic &amp; Trusted</small></p></div><div><span class="fi">${I('truck')}</span><p>Fast Delivery<small>Across India</small></p></div><div id="sd">${I('down')}<span>Scroll Down</span></div><div><span class="fi">${I('ret')}</span><p>Easy Returns<small>Hassle Free</small></p></div><div><span class="fi">${I('head')}</span><p>24/7 Support<small>We're Always Here</small></p></div></div></section>`}
@@ -641,7 +656,7 @@ const displayTitle=f.cat?f.cat:title;
 return `<div class="pg"><h2>${displayTitle}</h2><p class="sub">${r.length} products</p><div class="bar" id="fl"><select data-k="col" aria-label="Filter by colour"><option value="">Colour</option>${o(CK,f.col)}</select><select data-k="fab" aria-label="Filter by fabric"><option value="">Fabric</option>${o([...new Set((f.cat?source:arr).map(p=>p.fab))],f.fab)}</select><select data-k="occ" aria-label="Filter by occasion"><option value="">Occasion</option>${o(['Wedding','Festive','Party','Daily'],f.occ)}</select><select data-k="disc" aria-label="Filter by discount"><option value="0">Discount</option><option value="20" ${f.disc==20?'selected':''}>20%+</option><option value="30" ${f.disc==30?'selected':''}>30%+</option></select><select data-k="minr" aria-label="Filter by rating"><option value="0">Rating</option><option value="4" ${f.minr==4?'selected':''}>4★+</option><option value="4.5" ${f.minr==4.5?'selected':''}>4.5★+</option></select><select data-k="cat" aria-label="Filter by category" style="border:2px solid var(--mag);font-weight:600"><option value="">Category: All</option>${allCats.map(c=>`<option value="${c.replace(/"/g,'&quot;')}" ${(f.cat||'').toLowerCase()===c.toLowerCase()?'selected':''}>${c}</option>`).join('')}</select><label>Max ${inr(f.max)} <input type="range" data-k="max" aria-label="Maximum price" min="500" max="20000" step="500" value="${f.max}"></label>
 <select data-k="sort" aria-label="Sort products" style="margin-left:auto"><option value="rec">Recommended</option><option value="new" ${f.sort=='new'?'selected':''}>Newest</option><option value="lo" ${f.sort=='lo'?'selected':''}>Price Low → High</option><option value="hi" ${f.sort=='hi'?'selected':''}>Price High → Low</option><option value="rate" ${f.sort=='rate'?'selected':''}>Best Rated</option></select></div>${(key==='wedding'||(f.cat||'').toLowerCase()==='wedding collections')?renderJewelleryAd('wedding',{wrapperClass:'esj-wedding'}):''}<div class="grid">${r.map(card).join('')||'<p>No products match. Try clearing filters.</p>'}</div></div>`;}
 function bindF(key,rerender){$$('#fl [data-k]').forEach(e=>e.onchange=()=>{const k=e.dataset.k;flt[key][k]=['max','disc','minr'].includes(k)?+e.value:e.value;rerender()})}
-function home(){return heroHTML()+renderJewelleryAd('homepage')+`<section class="sec"><h2 class="rv">Featured Sarees</h2><p class="sub">Handpicked drapes, loved by our customers</p><div class="grid">${P.filter(p=>p.cat=='Sarees').slice(0,6).map(card).join('')}</div></section>
+function home(){return heroHTML()+`<section class="sec"><h2 class="rv">Featured Sarees</h2><p class="sub">Handpicked drapes, loved by our customers</p><div class="grid">${P.filter(p=>p.cat=='Sarees').slice(0,6).map(card).join('')}</div></section>
 <section class="sec" style="background:#f3e3d6"><h2 class="rv">Shop by Category</h2><p class="sub">Explore the full collection</p><div class="cats">${CATS.map(c=>`<a class="cat rv" href="#/c/${c[1]}" style="--g:linear-gradient(135deg,${c[3]})"><span>${c[0]}</span></a>`).join('')}</div></section>`}
 function product(id){const p=find(id);if(!p)return'<div class="pg">Not found</div>';let view='front';
 setTimeout(()=>{const draw=()=>{const M=p.img?['front','close','model']:['front','back','close','zari','fabric','model','360'];$('#mn').innerHTML=view=='360'?v360():art(p,view,p.col);const thEl=$('#th');if(thEl){thEl.innerHTML=M.map(m=>`<button class="${m==view?'on':''}" data-m="${m}" aria-label="${m} view">${m=='360'?'<small>360°</small>':art(p,m,p.col)}</button>`).join('');thEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.m;draw()})};if(view=='360')bind360()};
@@ -3560,9 +3575,9 @@ const DEFAULT_AD = {
   cta_text: 'Explore on Instagram',
   target_url: 'https://www.instagram.com/elite_silver_jewelone/',
   placement: 'all',
-  desktop_img: null,
+  desktop_img: '/images/zilara-jewelone-pamphlet.webp',
   mobile_img: null,
-  video_url: '/videos/elite-silver-jewelone.mp4',
+  video_url: null,
   gallery_imgs: [],
   is_active: true,
   start_date: '',
@@ -3571,7 +3586,7 @@ const DEFAULT_AD = {
   clicks: 0,
   ctr: 0
 };
-let ADS = (function(){ const s = ST('ads_local'); if(Array.isArray(s) && s.length){ s.forEach(a => { if(a.id === 'AD1001' && !('video_url' in a)) a.video_url = DEFAULT_AD.video_url; }); return s; } return [{ ...DEFAULT_AD }]; })();
+let ADS = (function(){ const s = ST('ads_local'); if(Array.isArray(s) && s.length){ s.forEach(a => { if(a.id === 'AD1001'){ if(a.video_url === '/videos/elite-silver-jewelone.mp4') a.video_url = null; if(!a.desktop_img) a.desktop_img = DEFAULT_AD.desktop_img; } }); ST('ads_local', s); return s; } return [{ ...DEFAULT_AD }]; })();
 const adImpSent = new Set();
 const adDevice = () => innerWidth <= 640 ? 'mobile' : (innerWidth <= 1024 ? 'tablet' : 'desktop');
 const igIconSvg = () => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/></svg>';
@@ -3710,10 +3725,10 @@ function renderJewelleryAd(placement, opts = {}){
     const thumbHtml = vid
       ? `<video src="${esc(vid)}" autoplay muted loop playsinline preload="metadata" aria-label="${title} preview video"></video>`
       : (thumb ? `<img src="${esc(thumb)}" alt="${title} silver jewellery" width="64" height="64" loading="lazy" decoding="async">` : esjEmblemSvg());
-    return `<aside class="esj-compact" aria-label="Featured jewellery partner" ${dataAttr}>
+    return `<aside class="esj-compact" aria-label="Commercial advertisement" ${dataAttr}>
       <div class="esj-compact-thumb">${thumbHtml}</div>
       <div class="esj-compact-info">
-        <div class="esj-meta" style="margin-bottom:4px">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Partner Brand</span></div>
+        <div class="esj-meta" style="margin-bottom:4px">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Commercial Ad</span></div>
         <h3 class="esj-title">${title}</h3>
         <p class="esj-desc">${desc}</p>
       </div>
@@ -3732,9 +3747,9 @@ function renderJewelleryAd(placement, opts = {}){
     ? `<div class="esj-gal" aria-label="Elite Silver Jewel One gallery">${gal.map((g, i) => `<div class="esj-gal-item"><img src="${esc(adImgSrc(g))}" alt="${title} jewellery piece ${i+1}" loading="lazy" decoding="async"></div>`).join('')}</div>`
     : '';
 
-  const cardHtml = `<article class="esj-card ${opts.wrapperClass||''}" aria-label="Featured partner: ${title}" ${dataAttr}>
+  const cardHtml = `<article class="esj-card ${opts.wrapperClass||''}" aria-label="Commercial advertisement: ${title}" ${dataAttr}>
     <div class="esj-body">
-      <div class="esj-meta">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Jewellery Partner</span></div>
+      <div class="esj-meta">${esjLogoBadge()}<span class="esj-eyebrow">${eyebrow}</span><span class="esj-pill">Commercial Ad</span></div>
       <h2 class="esj-title">${title}</h2>
       <p class="esj-desc">${desc}</p>
       <div class="esj-actions">
@@ -3747,6 +3762,49 @@ function renderJewelleryAd(placement, opts = {}){
   </article>`;
 
   return opts.wrapSection === false ? cardHtml : `<section class="esj-sec" aria-label="Jewellery Brand Collaboration">${cardHtml}</section>`;
+}
+
+function hcScroll(idx){
+  const t = $('#hc_track');
+  if(!t) return;
+  t.scrollTo({ left: idx * (t.clientWidth + 8), behavior: 'smooth' });
+  if($('#hcd0')) $('#hcd0').classList.toggle('on', idx === 0);
+  if($('#hcd1')) $('#hcd1').classList.toggle('on', idx === 1);
+  window._hcIdx = idx;
+}
+if(!window._hcTimer){
+  window._hcTimer = setInterval(() => {
+    const t = $('#hc_track');
+    if(!t || window._hcHover || document.hidden) return;
+    hcScroll(window._hcIdx === 1 ? 0 : 1);
+  }, 5000);
+}
+function renderHeroAdCard(){
+  const list = getActiveAds('homepage');
+  if(!list.length) return '';
+  const ad = list[0];
+  const title = esc(ad.title || 'Discover Elite Silver Jewel One');
+  const eyebrow = esc(ad.eyebrow || 'Complete Your Traditional Look');
+  const cta = esc(ad.cta_text || 'Explore on Instagram');
+  const url = esc(ad.target_url || 'https://www.instagram.com/elite_silver_jewelone/');
+  const pamphlet = adImgSrc(ad.desktop_img) || '/images/zilara-jewelone-pamphlet.webp';
+  return `<aside id="hero_ad_card" class="hc-slide" aria-label="Commercial advertisement: ${title}" data-ad-id="${esc(ad.id)}" data-ad-title="${title}" data-ad-placement="homepage_hero_carousel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+      <span style="font-size:9.5px;letter-spacing:.9px;text-transform:uppercase;color:#ffd700;font-weight:600;background:rgba(201,162,74,0.18);padding:2px 9px;border-radius:20px;border:1px solid rgba(201,162,74,0.3)">Commercial Ad</span>
+      <span style="font-size:10px;color:#fcecd2;opacity:.85">@elite_silver_jewelone</span>
+    </div>
+    <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(201,162,74,0.45);margin-bottom:9px;background:#cbe4d4">
+      <img src="${esc(pamphlet)}" alt="Zilara Silver Redefined by Jewel One" loading="lazy" decoding="async" style="width:100%;height:78px;object-fit:cover;display:block">
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+      <img src="/images/elite-silver-jewelone-logo.webp" alt="Elite Silver Jewel One official logo" width="36" height="36" loading="lazy" decoding="async" style="width:36px;height:36px;border-radius:8px;background:#fff;padding:3px;object-fit:contain;border:1px solid rgba(201,162,74,0.55);flex:none">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#f3d58a;font-weight:600">${eyebrow}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:13.5px;font-weight:700;line-height:1.2;color:#fff">${title}</div>
+      </div>
+    </div>
+    <a href="${url}" target="_blank" rel="noopener noreferrer sponsored" onclick="trackAdClick('${esc(ad.id)}','${title}','homepage_hero_carousel')" class="btn" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;font-size:12.5px;font-weight:600;text-align:center;border-radius:20px;text-decoration:none;background:linear-gradient(90deg,#c9a24a,#b0842c);color:#240812">${igIconSvg()}<span>${cta} →</span></a>
+  </aside>`;
 }
 
 function processAdImage(f, cb){
