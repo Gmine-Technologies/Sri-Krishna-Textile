@@ -1460,7 +1460,15 @@ ST('user',user);counts();toast('Welcome, '+user.name);if(location.hash==='#/'||l
 function adminAuth(){const T=['Admin Console','Manage prices, stock, pictures and orders, and see monthly sales, profit and loss.'],
 PK=['Edit prices, stock & pictures','Monthly profit & loss','Order management','Customer insights'];
 return `<div class="pg auth"><section class="stage" aria-label="Admin console"><p class="eyebrow">STORE MANAGEMENT</p><h1 class="serif">${T[0]}</h1><p class="lead">${T[1]}</p><div class="scene" aria-hidden="true"><div class="ring">${renderRingSarees()}</div></div><ul class="perks">${PK.map(x=>`<li>✦ ${x}</li>`).join('')}</ul></section>
-<div class="panel authp"><h2>Admin Login</h2><p class="sub">Restricted area for store administrators.</p><input id="e" type="email" aria-label="Admin Email" placeholder="Admin Email" value="${!API?ADM.e:''}"><input id="pw" type="password" aria-label="Password" placeholder="Password" value="${!API?ADM.p:''}" onkeydown="if(event.key==='Enter')doAdminAuth()"><p class="sub">${API?'Use your admin email and password.':'Demo admin login is pre-filled: admin@sreekrishna.demo / admin123'}</p><button class="btn" onclick="doAdminAuth()">Login as Admin</button><p style="margin-top:14px"><a href="#/" style="color:var(--mag)">← Back to Store</a></p></div></div>`}
+<div class="panel authp"><h2>Admin Login</h2><p class="sub">Restricted area for store administrators.</p><input id="e" type="email" aria-label="Admin Email" placeholder="Admin Email" value="${!API?ADM.e:''}"><div style="display:flex;align-items:center;position:relative"><input id="pw" type="password" aria-label="Password" autocomplete="current-password" placeholder="Password" value="${!API?ADM.p:''}" style="padding-right:48px;margin:0" onkeydown="if(event.key==='Enter')doAdminAuth()"><button type="button" aria-label="Show password" aria-controls="pw" aria-pressed="false" onclick="toggleAdminPassword(this)" style="position:absolute;right:0;width:44px;height:100%;display:grid;place-items:center;background:none;border:0;color:var(--bur);cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path data-eye-slash d="M3 3l18 18" style="display:none"/></svg></button></div><p class="sub">${API?'Use your admin email and password.':'Demo admin login is pre-filled: admin@sreekrishna.demo / admin123'}</p><button class="btn" onclick="doAdminAuth()">Login as Admin</button><p style="margin-top:14px"><a href="#/" style="color:var(--mag)">← Back to Store</a></p></div></div>`}
+function toggleAdminPassword(button) {
+  const password = $('#pw');
+  const show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  button.setAttribute('aria-pressed', String(show));
+  button.querySelector('[data-eye-slash]').style.display = show ? '' : 'none';
+}
 function doAdminAuth(){const e=$('#e').value.trim(),pw=$('#pw').value;if(!e)return toast('Enter admin email');if(!pw)return toast('Enter password');
 if(e.toLowerCase()!=ADM.e||pw!=ADM.p)return toast('Invalid admin credentials');adminUnlocked=true;user={name:'Admin',email:ADM.e,role:'admin'};
 try{localStorage.setItem('user_info',JSON.stringify({id:1,username:'admin',email:ADM.e,first_name:'Admin',last_name:'',is_staff:true,is_superuser:true}));if(typeof TOK!=='undefined'&&TOK)localStorage.setItem('access_token',TOK)}catch(_){}
@@ -1515,6 +1523,49 @@ return `<div class="pg"><h2>Admin Panel</h2><p class="sub">Signed in as ${user.e
 
 let posTab = 'terminal';
 let posCart = [];
+let posBillDiscount = { mode: 'pct', value: 0 };
+let posCustomerPhone = '', posCustomerName = '', posPayment = 'Cash';
+
+const posMoney = value => {
+  const amount = Number(value);
+  return Math.sign(amount) * Math.round((Math.abs(amount) + Math.abs(amount) * Number.EPSILON) * 100) / 100;
+};
+const posLineGross = item => posMoney(item.price * item.qty);
+const posDiscountAmount = (gross, mode, value) => {
+  const amount = Math.max(0, Number(value) || 0);
+  return posMoney(Math.min(gross, mode === 'pct' ? gross * amount / 100 : amount));
+};
+const posLineDiscount = item => posDiscountAmount(posLineGross(item), item.discountMode || 'amt', item.discountValue ?? item.discount ?? 0);
+const posLineTotal = item => posMoney(posLineGross(item) - posLineDiscount(item));
+const posDiscountPercent = (gross, amount) => gross ? posMoney(100 * amount / gross) : 0;
+const posLineDiscountPercent = item => item.discountPct ?? (item.discountMode === 'pct'
+  ? item.discountValue : posDiscountPercent(posLineGross(item), posLineDiscount(item)));
+
+function posInvoiceTable(bill) {
+  const items = bill.items?.length ? bill.items : [{ name: 'Store Garment', price: bill.finalAmount, qty: 1 }];
+  return {
+    items,
+    quantity: bill.totalQuantity ?? items.reduce((sum, item) => sum + Number(item.qty), 0),
+    unitPrice: bill.unitPriceTotal ?? posMoney(items.reduce((sum, item) => sum + Number(item.price), 0)),
+    lineTotalSum: posMoney(items.reduce((sum, item) => sum + posLineTotal(item), 0)),
+    totalItemDisc: posMoney(items.reduce((sum, item) => sum + posLineDiscount(item), 0))
+  };
+}
+
+function posTotals() {
+  const gross = posMoney(posCart.reduce((sum, item) => sum + posLineGross(item), 0));
+  const subtotal = posMoney(posCart.reduce((sum, item) => sum + posLineTotal(item), 0));
+  const discount = posDiscountAmount(subtotal, posBillDiscount.mode, posBillDiscount.value);
+  const discountPct = posBillDiscount.mode === 'pct' && subtotal ? posBillDiscount.value : posDiscountPercent(subtotal, discount);
+  const finalAmount = posMoney(subtotal - discount);
+  return { gross, subtotal, itemDiscount: posMoney(gross - subtotal), discount, discountPct, finalAmount, points: Math.floor(finalAmount / 100) };
+}
+
+function posDigits(input) {
+  const phone = input.value.replace(/\D/g, '').slice(0, 10);
+  if (input.value !== phone) input.value = phone;
+  return phone;
+}
 let posPrintingBill = null;
 let posEditingBill = null;
 let posCustSearch = '';
@@ -1666,24 +1717,20 @@ function aBill() {
 }
 
 function renderPosTerminal() {
-  const custs = getStoreCusts();
-  const subtotal = posCart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const discountVal = 0;
-  const finalVal = Math.max(0, subtotal - discountVal);
-  const pointsVal = Math.floor(finalVal / 100);
+  const totals = posTotals();
 
   return `<div class="two" style="gap:20px;align-items:flex-start">
     <div class="panel" style="background:#fff">
       <h3 style="color:#5a0f2a;margin-bottom:12px">1. Customer & Product Details</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#444">Customer Phone (10 Digits)</label>
-          <input id="pos_cphone" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" oninput="posCheckExistingCust(this.value)" style="margin-bottom:4px">
+          <label for="pos_cphone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#444">Customer Phone (10 Digits)</label>
+          <input id="pos_cphone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="${esc(posCustomerPhone)}" placeholder="e.g. 9876543210" oninput="posCheckExistingCust(this)" style="margin-bottom:4px">
           <small id="pos_cust_hint" style="color:#0a7a4b;font-weight:600;display:block;min-height:16px"></small>
         </div>
         <div>
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#444">Customer Name</label>
-          <input id="pos_cname" type="text" placeholder="Full Name" style="margin-bottom:4px">
+          <input id="pos_cname" type="text" value="${esc(posCustomerName)}" oninput="posCustomerName=this.value" placeholder="Full Name" style="margin-bottom:4px">
           <small style="color:#888;display:block;min-height:16px">New or existing store customer</small>
         </div>
       </div>
@@ -1707,7 +1754,7 @@ function renderPosTerminal() {
         </div>
         <div>
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#444">Unit Price (₹)</label>
-          <input id="pos_item_price" type="number" min="0" placeholder="Price">
+          <input id="pos_item_price" type="number" min="0" step="0.01" placeholder="Price">
         </div>
         <div>
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;color:#444">Quantity</label>
@@ -1732,8 +1779,9 @@ function renderPosTerminal() {
             <tr style="border-bottom:2px solid #eee">
               <th style="text-align:left;padding:6px 4px">Item</th>
               <th style="text-align:center;padding:6px 4px">Qty</th>
-              <th style="text-align:right;padding:6px 4px">Price</th>
-              <th style="text-align:right;padding:6px 4px">Total</th>
+              <th style="text-align:right;padding:6px 4px">Unit Price</th>
+              <th style="text-align:right;padding:6px 4px">Item Discount</th>
+              <th style="text-align:right;padding:6px 4px">Line Total</th>
               <th></th>
             </tr>
             ${posCart.map((it, idx) => `
@@ -1741,7 +1789,11 @@ function renderPosTerminal() {
                 <td style="padding:8px 4px"><b>${esc(it.name)}</b></td>
                 <td style="text-align:center;padding:8px 4px">${it.qty}</td>
                 <td style="text-align:right;padding:8px 4px">${inr(it.price)}</td>
-                <td style="text-align:right;padding:8px 4px"><b>${inr(it.price * it.qty)}</b></td>
+                <td style="text-align:right;padding:8px 4px;white-space:nowrap">
+                  <input id="pos_line_pct_${idx}" type="number" min="0" max="100" step="0.01" aria-label="Discount percent for ${esc(it.name)}" value="${it.discountMode === 'pct' ? it.discountValue : posDiscountPercent(posLineGross(it), posLineDiscount(it))}" oninput="posUpdateLineDiscount(${idx},'pct',this)" style="width:66px;margin:0;padding:4px">%<br>
+                  ₹<input id="pos_line_amt_${idx}" type="number" min="0" step="0.01" max="${posLineGross(it)}" aria-label="Discount amount for ${esc(it.name)}" value="${posLineDiscount(it)}" oninput="posUpdateLineDiscount(${idx},'amt',this)" style="width:66px;margin:2px 0 0;padding:4px">
+                </td>
+                <td style="text-align:right;padding:8px 4px"><b id="pos_line_total_${idx}">${inr(posLineTotal(it))}</b></td>
                 <td style="text-align:right;padding:8px 4px">
                   <button type="button" onclick="posRemoveItem(${idx})" style="background:none;border:none;color:#b3122a;cursor:pointer;font-size:14px" title="Remove">&times;</button>
                 </td>
@@ -1757,40 +1809,46 @@ function renderPosTerminal() {
 
       <div style="background:#fdf8f4;border-radius:10px;padding:12px 14px;border:1px solid #ebd8ca;margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
-          <span>Subtotal:</span><b>${inr(subtotal)}</b>
+          <span>Items before discounts:</span><b id="pos_gross">${inr(totals.gross)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+          <span>Item discounts:</span><b id="pos_item_discounts">${inr(totals.itemDiscount)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+          <span>Subtotal after item discounts:</span><b id="pos_subtotal">${inr(totals.subtotal)}</b>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px">
-          <span style="font-weight:600;color:#5a0f2a">Discount (%):</span>
+          <label for="pos_disc_pct" style="font-weight:600;color:#5a0f2a">Bill discount (%):</label>
           <div style="display:flex;align-items:center;gap:4px">
-            <input id="pos_disc_pct" type="number" min="0" max="100" step="0.5" value="0" placeholder="0" oninput="posUpdateDiscountPct(this.value)" style="width:75px;padding:4px 8px;font-size:13px;text-align:right;margin:0;border:1px solid #ccc;border-radius:6px">
+            <input id="pos_disc_pct" type="number" min="0" max="100" step="0.01" value="${totals.discountPct}" placeholder="0" oninput="posUpdateBillDiscount('pct',this)" style="width:75px;padding:4px 8px;font-size:13px;text-align:right;margin:0;border:1px solid #ccc;border-radius:6px">
             <span style="font-weight:700;color:#5a0f2a">%</span>
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px">
-          <span style="font-weight:600;color:#5a0f2a">Discount (₹):</span>
+          <label for="pos_disc" style="font-weight:600;color:#5a0f2a">Bill discount (₹):</label>
           <div style="display:flex;align-items:center;gap:4px">
             <span style="font-weight:700;color:#5a0f2a">₹</span>
-            <input id="pos_disc" type="number" min="0" value="0" placeholder="0" oninput="posUpdateDiscountAmt(this.value)" style="width:85px;padding:4px 8px;font-size:13px;text-align:right;margin:0;border:1px solid #ccc;border-radius:6px">
+            <input id="pos_disc" type="number" min="0" max="${totals.subtotal}" step="0.01" value="${totals.discount}" placeholder="0" oninput="posUpdateBillDiscount('amt',this)" style="width:85px;padding:4px 8px;font-size:13px;text-align:right;margin:0;border:1px solid #ccc;border-radius:6px">
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px">
           <span>Payment Method:</span>
-          <select id="pos_pay" style="padding:4px 8px;font-size:12.5px;border-radius:6px;border:1px solid #ccc;background:#fff">
+          <select id="pos_pay" onchange="posPayment=this.value" style="padding:4px 8px;font-size:12.5px;border-radius:6px;border:1px solid #ccc;background:#fff">
             <option value="Cash">Cash</option>
-            <option value="UPI">UPI / GPay / PhonePe</option>
-            <option value="Card">Credit / Debit Card</option>
-            <option value="Net Banking">Net Banking</option>
+            <option value="UPI" ${posPayment === 'UPI' ? 'selected' : ''}>UPI / GPay / PhonePe</option>
+            <option value="Card" ${posPayment === 'Card' ? 'selected' : ''}>Credit / Debit Card</option>
+            <option value="Net Banking" ${posPayment === 'Net Banking' ? 'selected' : ''}>Net Banking</option>
           </select>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#5a0f2a;border-top:1px solid #ebd8ca;padding-top:8px">
           <span>Final Bill Amount:</span>
-          <span id="pos_grand_total">${inr(finalVal)}</span>
+          <span id="pos_grand_total">${inr(totals.finalAmount)}</span>
         </div>
       </div>
 
       <div style="background:#eafaf1;border:1px solid #a3e9be;border-radius:10px;padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:12.5px;color:#0e623b;font-weight:600">⚡ Loyalty Points Earned:</span>
-        <b id="pos_points_badge" style="font-size:15px;color:#0a7a4b">+${pointsVal} pts (₹100 = 1 pt)</b>
+        <b id="pos_points_badge" style="font-size:15px;color:#0a7a4b">+${totals.points} pts (₹100 = 1 pt)</b>
       </div>
 
       <div style="display:flex;gap:10px">
@@ -1801,34 +1859,41 @@ function renderPosTerminal() {
   </div>`;
 }
 
-function posUpdateDiscountPct(val) {
-  const subtotal = posCart.reduce((sum, it) => sum + it.price * it.qty, 0);
-  const pct = Math.max(0, Math.min(100, parseFloat(val) || 0));
-  const discAmt = subtotal > 0 ? Math.round(subtotal * (pct / 100)) : 0;
-  const discEl = $('#pos_disc');
-  if (discEl) discEl.value = discAmt;
+function posDiscountInput(input, max) {
+  const raw = Number(input.value) || 0;
+  const value = posMoney(Math.min(max, Math.max(0, raw)));
+  if (raw !== value) input.value = value;
+  return value;
+}
+
+function posUpdateLineDiscount(index, mode, input) {
+  const item = posCart[index];
+  const gross = posLineGross(item);
+  item.discountMode = mode;
+  item.discountValue = posDiscountInput(input, mode === 'pct' ? 100 : gross);
+  const discount = posLineDiscount(item);
+  if (mode === 'pct') $('#pos_line_amt_' + index).value = discount;
+  else $('#pos_line_pct_' + index).value = posDiscountPercent(gross, discount);
+  $('#pos_line_total_' + index).textContent = inr(posLineTotal(item));
   posUpdateTotals();
 }
 
-function posUpdateDiscountAmt(val) {
-  const subtotal = posCart.reduce((sum, it) => sum + it.price * it.qty, 0);
-  const discAmt = Math.max(0, parseFloat(val) || 0);
-  const pct = subtotal > 0 ? +((discAmt / subtotal) * 100).toFixed(1) : 0;
-  const pctEl = $('#pos_disc_pct');
-  if (pctEl) pctEl.value = pct > 0 ? pct : 0;
-  posUpdateTotals();
+function posUpdateBillDiscount(mode, input) {
+  posBillDiscount = { mode, value: posDiscountInput(input, mode === 'pct' ? 100 : posTotals().subtotal) };
+  posUpdateTotals(input);
 }
 
-function posUpdateTotals() {
-  const subtotal = posCart.reduce((sum, it) => sum + it.price * it.qty, 0);
-  const discAmt = Math.max(0, +($('#pos_disc') ? $('#pos_disc').value : 0) || 0);
-  const finalVal = Math.max(0, subtotal - discAmt);
-  const pointsVal = Math.floor(finalVal / 100);
-
-  const gEl = $('#pos_grand_total');
-  if (gEl) gEl.textContent = inr(finalVal);
-  const pEl = $('#pos_points_badge');
-  if (pEl) pEl.textContent = '+' + pointsVal + ' pts (₹100 = 1 pt)';
+function posUpdateTotals(activeInput) {
+  const totals = posTotals();
+  const amount = $('#pos_disc'), percent = $('#pos_disc_pct');
+  amount.max = totals.subtotal;
+  if (activeInput !== amount) amount.value = totals.discount;
+  if (activeInput !== percent) percent.value = totals.discountPct;
+  $('#pos_gross').textContent = inr(totals.gross);
+  $('#pos_item_discounts').textContent = inr(totals.itemDiscount);
+  $('#pos_subtotal').textContent = inr(totals.subtotal);
+  $('#pos_grand_total').textContent = inr(totals.finalAmount);
+  $('#pos_points_badge').textContent = '+' + totals.points + ' pts (₹100 = 1 pt)';
 }
 
 function posFilterInvoicesLive(query) {
@@ -2544,7 +2609,7 @@ function renderPosEditModal() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
           <div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#444">Customer Phone (10 Digits)</label>
-            <input id="edit_cust_phone" type="tel" value="${esc(b.customer ? b.customer.phone : '')}" style="margin:0">
+            <input id="edit_cust_phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" oninput="posDigits(this)" value="${esc(b.customer ? b.customer.phone : '')}" style="margin:0">
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#444">Customer Name</label>
@@ -2555,7 +2620,7 @@ function renderPosEditModal() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
           <div>
             <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;color:#444">Final Bill Amount (₹)</label>
-            <input id="edit_final_amount" type="number" min="0" value="${b.finalAmount}" oninput="editBillRecalcPoints(this.value)" style="margin:0">
+            <input id="edit_final_amount" type="number" min="0" step="0.01" value="${b.finalAmount}" oninput="editBillRecalcPoints(this.value)" style="margin:0">
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -2594,15 +2659,15 @@ function renderPosEditModal() {
 async function posSaveEditedBill() {
   if (!posEditingBill) return;
   const bId = posEditingBill.id;
-  const newPhone = ($('#edit_cust_phone').value || '').trim().replace(/\D/g, '').slice(-10);
+  const newPhone = $('#edit_cust_phone').value;
   const newName = ($('#edit_cust_name').value || '').trim();
-  const newAmount = Math.max(0, +$('#edit_final_amount').value || 0);
+  const newAmount = posMoney(Math.max(0, +$('#edit_final_amount').value || 0));
   const newPoints = Math.max(0, +$('#edit_points').value || 0);
   const newPayMode = $('#edit_pay_mode').value;
   const newDate = ($('#edit_date').value || '').trim();
 
   if (!newName) return toast('Customer name cannot be empty');
-  if (newPhone.length !== 10) return toast('Please enter a valid 10-digit phone number');
+  if (!/^\d{10}$/.test(newPhone)) return toast('Please enter a valid 10-digit phone number');
 
   const bills = getStoreBills();
   const b = bills.find(x => x.id === bId);
@@ -2644,6 +2709,7 @@ async function posSaveEditedBill() {
         customer_name: newName,
         customer_phone: newPhone,
         final_amount: newAmount,
+        preserve_line_items: true,
         points_earned: newPoints,
         payment_method: newPayMode,
         invoice_number: bId
@@ -2675,14 +2741,14 @@ function posFillProductPrice(prodId) {
   }
 }
 
-function posCheckExistingCust(val) {
-  const phone = (val || '').replace(/\D/g, '').slice(-10);
+function posCheckExistingCust(input) {
+  const phone = posCustomerPhone = posDigits(input);
   const hint = $('#pos_cust_hint');
   if (phone.length === 10) {
     const custs = getStoreCusts();
     const c = custs.find(x => x.phone === phone);
     if (c) {
-      if (!$('#pos_cname').value) $('#pos_cname').value = c.name;
+      if (!$('#pos_cname').value) $('#pos_cname').value = posCustomerName = c.name;
       if (hint) hint.innerHTML = '★ Matched Customer: ' + esc(c.name) + ' (' + c.code + ') · ' + (c.points || 0) + ' Loyalty Pts';
     } else {
       if (hint) hint.innerHTML = '✓ New customer registration';
@@ -2694,11 +2760,12 @@ function posCheckExistingCust(val) {
 
 function posAddItemToCart() {
   const name = ($('#pos_item_name').value || '').trim();
-  const price = Math.max(0, +$('#pos_item_price').value || 0);
-  const qty = Math.max(1, +$('#pos_item_qty').value || 1);
+  const price = posMoney($('#pos_item_price').value);
+  const qty = Number($('#pos_item_qty').value);
 
   if (!name) return toast('Please enter or select an item name');
-  if (!price) return toast('Please enter a valid price for the item');
+  if (!Number.isFinite(price) || price <= 0) return toast('Please enter a valid price for the item');
+  if (!Number.isSafeInteger(qty) || qty < 1) return toast('Please enter a whole-number quantity of at least 1');
 
   posCart.push({ name, price, qty });
   $('#pos_item_name').value = '';
@@ -2716,18 +2783,13 @@ function posRemoveItem(idx) {
 
 function posCreateBill(printNow) {
   const name = ($('#pos_cname').value || '').trim();
-  const rawPhone = ($('#pos_cphone').value || '').trim();
-  const phone = rawPhone.replace(/\D/g, '').slice(-10);
+  const phone = $('#pos_cphone').value;
 
   if (!name) return toast('Please enter customer name');
-  if (phone.length !== 10) return toast('Please enter a valid 10-digit phone number');
+  if (!/^\d{10}$/.test(phone)) return toast('Please enter a valid 10-digit phone number');
   if (!posCart.length) return toast('Please add at least one item to the bill');
 
-  const subtotal = posCart.reduce((sum, it) => sum + it.price * it.qty, 0);
-  const discount = Math.max(0, +($('#pos_disc') ? $('#pos_disc').value : 0) || 0);
-  const discountPct = Math.max(0, +($('#pos_disc_pct') ? $('#pos_disc_pct').value : 0) || 0);
-  const finalAmount = Math.max(0, subtotal - discount);
-  const points = Math.floor(finalAmount / 100);
+  const { subtotal, discount, discountPct, finalAmount, points } = posTotals();
   const payMode = $('#pos_pay') ? $('#pos_pay').value : 'Cash';
 
   const bills = getStoreBills();
@@ -2759,7 +2821,10 @@ function posCreateBill(printNow) {
     date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
     iso: new Date().toISOString(),
     customer: { name, phone, code: cust.code },
-    items: [...posCart],
+    items: posCart.map(item => ({
+      name: item.name, price: item.price, qty: item.qty,
+      discount: posLineDiscount(item), discountPct: posLineDiscountPercent(item)
+    })),
     subtotal,
     discount,
     discountPct,
@@ -2768,6 +2833,9 @@ function posCreateBill(printNow) {
     payMode,
     custPointsAfter: cust.points
   };
+  const invoiceTable = posInvoiceTable(bill);
+  bill.totalQuantity = invoiceTable.quantity;
+  bill.unitPriceTotal = invoiceTable.unitPrice;
   bills.unshift(bill);
   ST('store_bills', bills);
 
@@ -2789,6 +2857,9 @@ function posCreateBill(printNow) {
   } catch (_) {}
 
   posCart = [];
+  posBillDiscount = { mode: 'pct', value: 0 };
+  posCustomerPhone = posCustomerName = '';
+  posPayment = 'Cash';
   toast(`✓ Bill #${invNo} generated! +${points} loyalty points awarded.`);
 
   if (printNow) {
@@ -2801,7 +2872,7 @@ function posCreateBill(printNow) {
 
 function downloadPosInvoicePDF(invId) {
   const bills = getStoreBills();
-  const b = bills.find(x => x.id === invId) || posPrintingBill;
+  const b = (posPrintingBill && posPrintingBill.id === invId) ? posPrintingBill : (bills.find(x => x.id === invId) || posPrintingBill);
   if (!b) return toast('Invoice not found');
 
   if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
@@ -2864,14 +2935,15 @@ function downloadPosInvoicePDF(invId) {
   doc.text(`Payment: ${b.payMode || 'Cash'}`, 130, 64);
 
   // Items Table
-  const items = (b.items && b.items.length) ? b.items : [{ name: 'Store Garment', price: b.finalAmount, qty: 1 }];
-  const head = [['#', 'Item Description', 'Qty', 'Unit Price (Rs)', 'Total (Rs)']];
+  const { items, quantity, unitPrice, lineTotalSum, totalItemDisc } = posInvoiceTable(b);
+  const head = [['#', 'Item Description', 'Qty', 'Unit Price (Rs)', 'Discount (%)', 'Line Total (Rs)']];
   const body = items.map((it, idx) => [
     idx + 1,
     it.name,
     it.qty,
     `Rs. ${(Number(it.price) || 0).toLocaleString('en-IN')}`,
-    `Rs. ${((Number(it.price) || 0) * (Number(it.qty) || 1)).toLocaleString('en-IN')}`
+    `${posLineDiscountPercent(it)}%`,
+    posLineTotal(it).toLocaleString('en-IN')
   ]);
 
   const autoTableFn = (doc.autoTable || (window.jspdf && window.jspdf.autoTable));
@@ -2880,21 +2952,33 @@ function downloadPosInvoicePDF(invId) {
       startY: 70,
       head: head,
       body: body,
+      foot: [['', 'Totals', quantity, `Rs. ${unitPrice.toLocaleString('en-IN')}`, totalItemDisc ? `-Rs. ${totalItemDisc.toLocaleString('en-IN')}` : '0%', `Rs. ${lineTotalSum.toLocaleString('en-IN')}`]],
+      showFoot: 'lastPage',
       theme: 'grid',
       headStyles: { fillColor: [90, 15, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
       bodyStyles: { fontSize: 8.5, textColor: [40, 40, 40] },
       alternateRowStyles: { fillColor: [253, 248, 245] },
+      footStyles: { fillColor: [235, 243, 255], textColor: [26, 67, 126], fontStyle: 'bold' },
+      didParseCell: ({ section, column, cell }) => {
+        if (section === 'foot' && column.index === 2) cell.styles.halign = 'center';
+        if (section === 'foot' && column.index >= 3) cell.styles.halign = 'right';
+      },
       margin: { left: 14, right: 14 },
       columnStyles: {
         0: { cellWidth: 12, halign: 'center' },
         2: { cellWidth: 16, halign: 'center' },
         3: { cellWidth: 32, halign: 'right' },
-        4: { cellWidth: 34, halign: 'right', fontStyle: 'bold' }
+        4: { cellWidth: 28, halign: 'right' },
+        5: { cellWidth: 30, halign: 'right', fontStyle: 'bold' }
       }
     });
   }
 
   let finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 6 : 140;
+  if (finalY + 68 > doc.internal.pageSize.getHeight()) {
+    doc.addPage();
+    finalY = 18;
+  }
 
   doc.setDrawColor(179, 18, 42);
   doc.setLineDashPattern([2, 2], 0);
@@ -2905,14 +2989,21 @@ function downloadPosInvoicePDF(invId) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(80, 80, 80);
-  doc.text('Subtotal:', 125, finalY);
-  doc.text(`Rs. ${(Number(b.subtotal) || Number(b.finalAmount) || 0).toLocaleString('en-IN')}`, 196, finalY, { align: 'right' });
+  const subtotal = Number(b.subtotal ?? b.finalAmount);
+  const adjustment = posMoney(Number(b.finalAmount) - subtotal + (Number(b.discount) || 0));
+  doc.text('Subtotal after item discounts:', 108, finalY);
+  doc.text(`Rs. ${subtotal.toLocaleString('en-IN')}`, 196, finalY, { align: 'right' });
 
   if (b.discount) {
     finalY += 5;
     doc.setTextColor(10, 122, 75);
-    doc.text(`Discount${b.discountPct ? ' (' + b.discountPct + '%)' : ''}:`, 125, finalY);
+    doc.text(`Bill discount${b.discountPct ? ' (' + b.discountPct + '%)' : ''}:`, 108, finalY);
     doc.text(`-Rs. ${Number(b.discount).toLocaleString('en-IN')}`, 196, finalY, { align: 'right' });
+  }
+  if (adjustment) {
+    finalY += 5;
+    doc.text('Bill adjustment:', 108, finalY);
+    doc.text(`${adjustment < 0 ? '-' : '+'}Rs. ${Math.abs(adjustment).toLocaleString('en-IN')}`, 196, finalY, { align: 'right' });
   }
 
   finalY += 7;
@@ -2960,6 +3051,9 @@ function posOpenInvoice(invId) {
 function renderPosPrintModal() {
   const b = posPrintingBill;
   if (!b) return '';
+  const { items, quantity, unitPrice, lineTotalSum, totalItemDisc } = posInvoiceTable(b);
+  const subtotal = Number(b.subtotal ?? b.finalAmount);
+  const adjustment = posMoney(Number(b.finalAmount) - subtotal + (Number(b.discount) || 0));
 
   return `<div class="pos-modal-backdrop" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto" onclick="if(event.target===this){posPrintingBill=null;route()}">
     <div class="pos-modal-card" style="background:#fff;width:100%;max-width:680px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,0.25);overflow:hidden;animation:popIn .2s ease">
@@ -3004,31 +3098,45 @@ function renderPosPrintModal() {
               <th style="text-align:left;padding:8px 6px">Item Description</th>
               <th style="text-align:center;padding:8px 6px">Qty</th>
               <th style="text-align:right;padding:8px 6px">Unit Price</th>
-              <th style="text-align:right;padding:8px 6px">Total</th>
+              <th style="text-align:right;padding:8px 6px">Discount (%)</th>
+              <th style="text-align:right;padding:8px 6px">Line Total</th>
             </tr>
           </thead>
           <tbody>
-            ${(b.items || []).map(it => `
+            ${items.map(it => `
               <tr style="border-bottom:1px solid #f0e6dd">
                 <td style="padding:9px 6px"><b>${esc(it.name)}</b></td>
                 <td style="text-align:center;padding:9px 6px">${it.qty}</td>
                 <td style="text-align:right;padding:9px 6px">${inr(it.price)}</td>
-                <td style="text-align:right;padding:9px 6px"><b>${inr(it.price * it.qty)}</b></td>
+                <td style="text-align:right;padding:9px 6px">${posLineDiscountPercent(it)}%</td>
+                <td style="text-align:right;padding:9px 6px"><b>${inr(posLineTotal(it))}</b></td>
               </tr>
             `).join('')}
           </tbody>
+          <tfoot style="background:#ebf3ff;color:#1a437e;font-weight:700">
+            <tr>
+              <th scope="row" style="text-align:left;padding:8px 6px">Totals</th>
+              <td style="text-align:center;padding:8px 6px">${quantity}</td>
+              <td style="text-align:right;padding:8px 6px">${inr(unitPrice)}</td>
+              <td style="text-align:right;padding:8px 6px">${totalItemDisc ? '-' + inr(totalItemDisc) : '0%'}</td>
+              <td style="text-align:right;padding:8px 6px">${inr(lineTotalSum)}</td>
+            </tr>
+          </tfoot>
         </table>
 
         <div style="border-top:2px dashed #b3122a;padding-top:12px;margin-bottom:16px;font-size:13.5px">
           <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-            <span>Subtotal:</span><span>${inr(b.subtotal || b.finalAmount)}</span>
+            <span>Subtotal after item discounts:</span><span>${inr(subtotal)}</span>
           </div>
           ${b.discount ? `
             <div style="display:flex;justify-content:space-between;margin-bottom:5px;color:#0a7a4b">
-              <span>Discount${b.discountPct ? ' (' + b.discountPct + '%)' : ''}:</span>
+              <span>Bill discount${b.discountPct ? ' (' + b.discountPct + '%)' : ''}:</span>
               <span>-${inr(b.discount)}</span>
             </div>
           ` : ''}
+          ${adjustment ? `<div style="display:flex;justify-content:space-between;margin-bottom:5px">
+            <span>Bill adjustment:</span><span>${adjustment < 0 ? '−' : '+'}${inr(Math.abs(adjustment))}</span>
+          </div>` : ''}
           <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;color:#5a0f2a;border-top:2px solid #ebd8ca;padding-top:8px">
             <span>Grand Total:</span><span>${inr(b.finalAmount)}</span>
           </div>
