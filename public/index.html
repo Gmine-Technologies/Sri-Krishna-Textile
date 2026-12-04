@@ -126,6 +126,51 @@ select,.panel input,.panel select,.bar input{color:var(--ink);background:#fff}.b
 .panel label{display:block;font-size:13px;color:#6b5550;margin-top:4px}.fx{flex:1 1 170px;width:auto!important;margin:0!important}code{background:#f3e8dc;padding:1px 6px;border-radius:4px}
 @media print{header,footer,#bn,.noprint,.skip,#skip,#toast,.steps,canvas,#live,#hd,#burger,#sb,#ub,.bar button{display:none!important}body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}body.has-pos-modal > *:not(#app),body.has-pos-modal #app > *:not(.pos-modal-backdrop),body.has-pos-modal .pg > *:not(.pos-modal-backdrop),body.has-pos-modal .panel:not(.pos-modal-card),body.has-pos-modal .two,body.has-pos-modal h1,body.has-pos-modal p.sub,body.has-pos-modal .kp{display:none!important}.pg{padding:0!important;max-width:100%!important;margin:0!important}.panel{box-shadow:none!important;border:none!important;padding:0!important}.two{grid-template-columns:1fr 1fr!important}.pos-modal-backdrop{position:static!important;background:none!important;padding:0!important;display:block!important}.pos-modal-card{box-shadow:none!important;border:none!important;max-width:100%!important;width:100%!important;margin:0!important;border-radius:0!important}#print_area,#report_print_area{padding:0!important;max-width:100%!important;width:100%!important;border:none!important}}
 /* ---------- Brand Collaboration: Elite Silver Jewel One ---------- */
+.promo-section{margin:10px 6% 42px}
+.promo-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:12px;color:#6b5550;font-size:.875rem}
+.promo-bar-title{display:flex;align-items:center;gap:10px}
+.promo-bar-title strong{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#8a5a2b}
+.promo-bar-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.promo-adv-link{color:var(--bur);font-size:12.5px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:20px;border:1px solid #decbb6;background:#fffdfa;transition:background .2s,border-color .2s,box-shadow 150ms ease-out,scale 150ms ease-out}
+.promo-adv-link:hover{background:#fbf4ea;border-color:var(--gold);box-shadow:0 2px 8px rgba(90,15,42,.1)}
+.promo-adv-link:active{scale:.97}
+.promo-controls{display:flex;align-items:center;gap:4px;background:#fffdfa;border:1px solid #decbb6;border-radius:24px;padding:2px 6px}
+.promo-controls button{min-width:34px;min-height:34px;color:var(--bur);background:transparent;border:0;border-radius:20px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation;transition:background .15s,scale 150ms ease-out}
+.promo-controls button:hover{background:#f7efe6}
+.promo-controls button:active{scale:.95}
+.promo-controls [data-promo-position]{font-size:12px;font-weight:600;color:#6b5550;padding:0 6px;min-width:38px;text-align:center}
+.promo-section :is(a,button):focus-visible{outline:2px solid var(--bur);outline-offset:3px}
+.promo-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:manipulation;scrollbar-width:none;-ms-overflow-style:none;border-radius:18px}
+.promo-track::-webkit-scrollbar{display:none}
+@media(prefers-reduced-motion:no-preference){.promo-track{scroll-behavior:smooth}}
+.esj-home{flex:0 0 100%;scroll-snap-align:center;position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:stretch;background:linear-gradient(135deg,#fffdfa 0%,#fbf5ec 100%);border:1px solid #d9cbb8;border-radius:18px;box-shadow:0 10px 30px rgba(90,15,42,.08);overflow:hidden}
+.esj-home::before{content:'';position:absolute;inset:6px;border:1px solid rgba(201,162,74,.32);border-radius:13px;pointer-events:none;z-index:2}
+.esj-home-text{grid-template-columns:1fr}
+.esj-home-body{padding:28px 34px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+.esj-home-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.esj-home-label{font-size:11.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#8a5a2b}
+.esj-home-title{display:block;color:var(--bur);font-family:'Playfair Display',Georgia,serif;font-size:clamp(21px,2.2vw,28px);font-weight:700;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
+.esj-home-desc{font-size:14px;line-height:1.6;color:#523732;max-width:540px;margin:0 0 18px}
+.esj-home-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.esj-home-link{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 20px;border-radius:28px;background:var(--bur);color:#fff;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--bur);transition:background .2s,box-shadow 150ms ease-out,scale 150ms ease-out}
+.esj-home-link:hover{background:#731437;box-shadow:0 6px 16px rgba(90,15,42,.22)}
+.esj-home-link:active{scale:.97}
+.esj-home-link svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+.esj-home-media{position:relative;min-height:220px;background:#1e0b12;overflow:hidden}
+.esj-home-photo{width:100%;height:100%;object-fit:cover;display:block}
+.esj-home-media::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,245,236,.18) 0%,transparent 22%);pointer-events:none}
+.esj-home-caption{position:absolute;bottom:12px;right:12px;background:rgba(40,10,20,.78);backdrop-filter:blur(6px);color:#fcecd2;border:1px solid rgba(201,162,74,.45);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:.4px;z-index:1}
+.promo-markers{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}
+.promo-markers button{position:relative;width:10px;height:10px;padding:0;border-radius:999px;border:1px solid #8a5a2b;background:#f4e8d8;cursor:pointer;touch-action:manipulation;transition:width .2s,background .2s,scale 150ms ease-out}
+.promo-markers button::after{content:'';position:absolute;inset:-8px}
+.promo-markers button[aria-current="true"]{width:26px;background:var(--bur);border-color:var(--bur)}
+@media(max-width:860px){
+  .promo-section{margin:8px 4% 32px}
+  .esj-home{grid-template-columns:1fr}
+  .esj-home-media{min-height:190px;max-height:230px;order:-1}
+  .esj-home-media::after{background:linear-gradient(0deg,rgba(251,245,236,.2) 0%,transparent 30%)}
+  .esj-home-body{padding:20px 20px 22px}
+}
 .esj-sec{padding:48px 6%;background:linear-gradient(180deg,#fbf4ea,#f6ede1)}
 .esj-card{position:relative;background:#fff;border:1px solid #d9cbb8;border-radius:18px;box-shadow:0 10px 32px rgba(90,15,42,.08);overflow:hidden;display:grid;grid-template-columns:1.15fr .85fr;align-items:stretch}
 .esj-card::before{content:'';position:absolute;inset:6px;border:1px solid rgba(201,162,74,.28);border-radius:13px;pointer-events:none;z-index:1}
@@ -619,6 +664,10 @@ Object.defineProperty(PAGES,'contact',{get:()=>['Contact Us',`<div style="line-h
 </div>
 </div>
 <div class="panel" style="margin-top:20px;background:#fff;border-radius:12px">
+<h3 style="color:var(--mag);margin-bottom:8px">Advertise with us</h3>
+<p>For sponsored placements and brand collaborations, email <a style="color:var(--mag);text-decoration:underline" href="mailto:${esc(CFG.email)}?subject=Promotion%20enquiry">${esc(CFG.email)}</a> with your brand name, promotion details, and preferred dates.</p>
+</div>
+<div class="panel" style="margin-top:20px;background:#fff;border-radius:12px">
 <h3 style="color:var(--mag);margin-bottom:12px">Connect With Us Online</h3>
 <p style="margin-bottom:12px">Follow our newest silk arrivals, bridal weaves, customer styling photos, and festive offers:</p>
 <div style="display:flex;gap:16px;flex-wrap:wrap">
@@ -641,7 +690,8 @@ const displayTitle=f.cat?f.cat:title;
 return `<div class="pg"><h2>${displayTitle}</h2><p class="sub">${r.length} products</p><div class="bar" id="fl"><select data-k="col" aria-label="Filter by colour"><option value="">Colour</option>${o(CK,f.col)}</select><select data-k="fab" aria-label="Filter by fabric"><option value="">Fabric</option>${o([...new Set((f.cat?source:arr).map(p=>p.fab))],f.fab)}</select><select data-k="occ" aria-label="Filter by occasion"><option value="">Occasion</option>${o(['Wedding','Festive','Party','Daily'],f.occ)}</select><select data-k="disc" aria-label="Filter by discount"><option value="0">Discount</option><option value="20" ${f.disc==20?'selected':''}>20%+</option><option value="30" ${f.disc==30?'selected':''}>30%+</option></select><select data-k="minr" aria-label="Filter by rating"><option value="0">Rating</option><option value="4" ${f.minr==4?'selected':''}>4★+</option><option value="4.5" ${f.minr==4.5?'selected':''}>4.5★+</option></select><select data-k="cat" aria-label="Filter by category" style="border:2px solid var(--mag);font-weight:600"><option value="">Category: All</option>${allCats.map(c=>`<option value="${c.replace(/"/g,'&quot;')}" ${(f.cat||'').toLowerCase()===c.toLowerCase()?'selected':''}>${c}</option>`).join('')}</select><label>Max ${inr(f.max)} <input type="range" data-k="max" aria-label="Maximum price" min="500" max="20000" step="500" value="${f.max}"></label>
 <select data-k="sort" aria-label="Sort products" style="margin-left:auto"><option value="rec">Recommended</option><option value="new" ${f.sort=='new'?'selected':''}>Newest</option><option value="lo" ${f.sort=='lo'?'selected':''}>Price Low → High</option><option value="hi" ${f.sort=='hi'?'selected':''}>Price High → Low</option><option value="rate" ${f.sort=='rate'?'selected':''}>Best Rated</option></select></div>${(key==='wedding'||(f.cat||'').toLowerCase()==='wedding collections')?renderJewelleryAd('wedding',{wrapperClass:'esj-wedding'}):''}<div class="grid">${r.map(card).join('')||'<p>No products match. Try clearing filters.</p>'}</div></div>`;}
 function bindF(key,rerender){$$('#fl [data-k]').forEach(e=>e.onchange=()=>{const k=e.dataset.k;flt[key][k]=['max','disc','minr'].includes(k)?+e.value:e.value;rerender()})}
-function home(){return heroHTML()+renderJewelleryAd('homepage')+`<section class="sec"><h2 class="rv">Featured Sarees</h2><p class="sub">Handpicked drapes, loved by our customers</p><div class="grid">${P.filter(p=>p.cat=='Sarees').slice(0,6).map(card).join('')}</div></section>
+function home(){return heroHTML()+`<section class="sec"><h2 class="rv">Featured Sarees</h2><p class="sub">Handpicked drapes, loved by our customers</p><div class="grid">${P.filter(p=>p.cat=='Sarees').slice(0,6).map(card).join('')}</div></section>
+${renderHomePromotions()}
 <section class="sec" style="background:#f3e3d6"><h2 class="rv">Shop by Category</h2><p class="sub">Explore the full collection</p><div class="cats">${CATS.map(c=>`<a class="cat rv" href="#/c/${c[1]}" style="--g:linear-gradient(135deg,${c[3]})"><span>${c[0]}</span></a>`).join('')}</div></section>`}
 function product(id){const p=find(id);if(!p)return'<div class="pg">Not found</div>';let view='front';
 setTimeout(()=>{const draw=()=>{const M=p.img?['front','close','model']:['front','back','close','zari','fabric','model','360'];$('#mn').innerHTML=view=='360'?v360():art(p,view,p.col);const thEl=$('#th');if(thEl){thEl.innerHTML=M.map(m=>`<button class="${m==view?'on':''}" data-m="${m}" aria-label="${m} view">${m=='360'?'<small>360°</small>':art(p,m,p.col)}</button>`).join('');thEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.m;draw()})};if(view=='360')bind360()};
@@ -3674,7 +3724,7 @@ function observeAdImpressions(){
   const els = $$('[data-ad-id]');
   if(!els.length) return;
   if(!('IntersectionObserver' in window)){
-    els.forEach(el => trackAdImpression(el.dataset.adId, el.dataset.adTitle, el.dataset.adPlacement));
+    els.filter(el => !el.hidden).forEach(el => trackAdImpression(el.dataset.adId, el.dataset.adTitle, el.dataset.adPlacement));
     return;
   }
   const io = new IntersectionObserver(entries => {
@@ -3689,21 +3739,212 @@ function observeAdImpressions(){
   els.forEach(el => io.observe(el));
 }
 
+const eliteShowroomPhotos = [
+  '/images/elite-silver-showroom-1.jpg',
+  '/images/elite-silver-showroom-2.jpg'
+];
+
+function homePromotionPhotos(ad){
+  const photos = [ad.desktop_img, ad.mobile_img, ...(ad.gallery_imgs || [])]
+    .filter(url => typeof url === 'string' && url && !/\.gif(?:[?#]|$)|^data:image\/gif/i.test(url));
+  return [...new Set(photos.length ? photos : ad.id === DEFAULT_AD.id ? eliteShowroomPhotos : [])];
+}
+
+function renderHomePromotion(ad, photo, index = 0, total = 1){
+  const title = esc(ad.title || 'Discover Elite Silver Jewel One');
+  const eyebrow = esc(ad.eyebrow || (ad.id === DEFAULT_AD.id ? 'Complete Your Traditional Look' : 'Featured Collaboration'));
+  const desc = esc(ad.description || 'Explore elegant silver jewellery that complements your favourite silk sarees and traditional outfits.');
+  const target = /^https?:\/\/[^\s<>"]+$/i.test(ad.target_url || '') ? ad.target_url : '';
+  const isElite = ad.id === DEFAULT_AD.id;
+  const hasMedia = !!(photo || isElite);
+  const mediaHtml = photo
+    ? `<div class="esj-home-media"><img class="esj-home-photo" src="${esc(adImgSrc(photo))}" alt="${isElite ? 'Elite Silver Jewel One showroom' : title}" loading="lazy" decoding="async"><span class="esj-home-caption">${isElite ? 'Official Jewellery Partner' : 'Featured Showcase'}</span></div>`
+    : (isElite ? `<div class="esj-home-media"><div class="esj-emblem">${esjEmblemSvg()}<div class="esj-emblem-name">Elite Silver Jewel One</div><div class="esj-emblem-sub">Curated Silver Jewellery</div></div></div>` : '');
+
+  return `<article class="esj-home${hasMedia ? '' : ' esj-home-text'}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${total}" data-marker-name="Go to promotion ${index + 1}" data-ad-id="${esc(ad.id)}" data-ad-title="${title}" data-ad-placement="homepage">
+    <div class="esj-home-body">
+      <div class="esj-home-meta">
+        ${isElite ? esjLogoBadge() : ''}
+        <span class="esj-home-label">${eyebrow}</span>
+        <span class="esj-pill">${isElite ? 'Jewellery Partner' : 'Sponsored'}</span>
+      </div>
+      <h3 class="esj-home-title">${title}</h3>
+      <p class="esj-home-desc">${desc}</p>
+      <div class="esj-home-actions">
+        ${target ? `<a class="esj-home-link" href="${esc(target)}" target="_blank" rel="noopener noreferrer sponsored">${isElite ? igIconSvg() : ''}<span>${esc(ad.cta_text || 'Learn more')}</span></a>` : ''}
+        ${isElite ? '<span class="esj-handle">@elite_silver_jewelone</span>' : ''}
+      </div>
+    </div>
+    ${mediaHtml}
+  </article>`;
+}
+
+function renderHomePromotions(){
+  const ads = getActiveAds('homepage');
+  const slides = ads.flatMap(ad => {
+    const photos = homePromotionPhotos(ad);
+    return (photos.length ? photos : [null]).map(photo => ({ ad, photo }));
+  });
+  return `<section class="promo-section" aria-roledescription="carousel" aria-label="Sponsored promotions" data-home-promotions>
+    <div class="promo-bar">
+      <div class="promo-bar-title">
+        ${slides.length ? '<strong>Curated Brand Collaborations</strong>' : '<strong>Brand Collaborations</strong>'}
+      </div>
+      <div class="promo-bar-actions">
+        <a class="promo-adv-link" href="#/p/contact">Advertise with us</a>
+        ${slides.length > 1 ? `<div class="promo-controls">
+          <button type="button" data-promo-step="-1" aria-label="Previous promotion">‹</button>
+          <span data-promo-position>1 / ${slides.length}</span>
+          <button type="button" data-promo-step="1" aria-label="Next promotion">›</button>
+          <button type="button" data-promo-toggle aria-label="Pause automatic promotion rotation">Pause</button>
+        </div>` : ''}
+      </div>
+    </div>
+    <div class="promo-track" tabindex="0" role="group" aria-label="Promotions">
+      ${slides.map(({ ad, photo }, index) => renderHomePromotion(ad, photo, index, slides.length)).join('')}
+    </div>
+    <p class="sr" role="status" aria-live="polite" data-promo-status></p>
+    ${slides.length > 1 ? `<nav class="promo-markers" aria-label="Choose a promotion">
+      ${slides.map((_, index) => `<button type="button" data-promo-marker="${index}" aria-label="Go to promotion ${index + 1}"${index === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
+    </nav>` : ''}
+  </section>`;
+}
+
+let homePromotionTimer;
+function initHomePromotions(section){
+  if(!section) return;
+  const track = section.querySelector('.promo-track');
+  const slides = [...section.querySelectorAll('.esj-home')];
+  section.addEventListener('click', event => {
+    const slide = event.target.closest('.esj-home-link')?.closest('.esj-home');
+    if(slide) trackAdClick(slide.dataset.adId, slide.dataset.adTitle, 'homepage');
+  });
+  if(!track || slides.length < 2) return;
+  const toggle = section.querySelector('[data-promo-toggle]');
+  const position = section.querySelector('[data-promo-position]');
+  const status = section.querySelector('[data-promo-status]');
+  const markers = [...section.querySelectorAll('[data-promo-marker]')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let settledIndex = 0;
+  let pendingTarget = null;
+  let paused = reducedMotion.matches;
+  let rafId = 0;
+  let settleTimer = 0;
+
+  const nearestIndex = () => {
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let best = 0, bestDist = Infinity;
+    slides.forEach((s, i) => {
+      const dist = Math.abs((s.offsetLeft + s.offsetWidth / 2) - center);
+      if(dist < bestDist){ bestDist = dist; best = i; }
+    });
+    return best;
+  };
+
+  const syncMarkers = activeIdx => {
+    if(activeIdx === index && markers[activeIdx]?.getAttribute('aria-current') === 'true') return;
+    index = activeIdx;
+    position.textContent = `${index + 1} / ${slides.length}`;
+    markers.forEach((m, i) => {
+      if(i === index) m.setAttribute('aria-current', 'true');
+      else m.removeAttribute('aria-current');
+    });
+  };
+
+  const goTo = (targetIdx, userInitiated = false) => {
+    const nextIdx = (targetIdx + slides.length) % slides.length;
+    pendingTarget = nextIdx;
+    syncMarkers(nextIdx);
+    const targetSlide = slides[nextIdx];
+    const delta = (targetSlide.offsetLeft + targetSlide.offsetWidth / 2) - (track.scrollLeft + track.clientWidth / 2);
+    track.scrollBy({ left: delta, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    if(userInitiated && !('IntersectionObserver' in window)){
+      trackAdImpression(targetSlide.dataset.adId, targetSlide.dataset.adTitle, 'homepage');
+    }
+  };
+
+  const onSettle = () => {
+    const cur = nearestIndex();
+    if(pendingTarget !== null && cur !== pendingTarget) return;
+    pendingTarget = null;
+    syncMarkers(cur);
+    if(cur !== settledIndex){
+      settledIndex = cur;
+      if(status) status.textContent = `Promotion ${cur + 1} of ${slides.length}`;
+    }
+  };
+
+  track.addEventListener('scroll', () => {
+    if(pendingTarget === null){
+      if(!rafId){
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          syncMarkers(nearestIndex());
+        });
+      }
+    }
+    if(!('onscrollend' in window)){
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(onSettle, 140);
+    }
+  }, { passive: true });
+
+  if('onscrollend' in window){
+    track.addEventListener('scrollend', onSettle, { passive: true });
+  }
+
+  const updateToggle = () => {
+    toggle.textContent = paused ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-label', paused ? 'Play automatic promotion rotation' : 'Pause automatic promotion rotation');
+  };
+  const play = () => {
+    clearInterval(homePromotionTimer);
+    if(paused) return;
+    homePromotionTimer = setInterval(() => {
+      const { top, bottom } = track.getBoundingClientRect();
+      if(!document.hidden && bottom > 0 && top < innerHeight && !section.matches(':hover,:focus-within')){
+        goTo((pendingTarget !== null ? pendingTarget : index) + 1);
+      }
+    }, 6000);
+  };
+  updateToggle();
+  toggle.onclick = () => { paused = !paused; updateToggle(); play(); };
+  section.querySelectorAll('[data-promo-step]').forEach(button => {
+    button.onclick = () => {
+      const base = pendingTarget !== null ? pendingTarget : index;
+      goTo(base + Number(button.dataset.promoStep), true);
+      play();
+    };
+  });
+  markers.forEach(marker => {
+    marker.onclick = () => {
+      goTo(Number(marker.dataset.promoMarker), true);
+      play();
+    };
+  });
+  play();
+}
+
 function renderJewelleryAd(placement, opts = {}){
-  const list = getActiveAds(placement);
-  if(!list.length) return '';
-  const ad = opts.ad || list[0];
+  const ad = opts.ad || getActiveAds(placement)[0];
+  if(!ad) return '';
   const title = esc(ad.title || 'Discover Elite Silver Jewel One');
   const eyebrow = esc(ad.eyebrow || 'Complete Your Traditional Look');
   const desc = esc(ad.description || 'Explore elegant silver jewellery that complements your favourite silk sarees and traditional outfits.');
   const cta = esc(ad.cta_text || 'Explore on Instagram');
   const url = esc(ad.target_url || 'https://www.instagram.com/elite_silver_jewelone/');
+  const clickAttr = `onclick="trackAdClick('${esc(ad.id)}','${title}','${esc(placement)}')"`;
+  const dataAttr = `data-ad-id="${esc(ad.id)}" data-ad-title="${title}" data-ad-placement="${esc(placement)}"`;
+
+  if(placement === 'homepage'){
+    return renderHomePromotion(ad, homePromotionPhotos(ad)[0]);
+  }
+
   const desk = adImgSrc(ad.desktop_img);
   const mob = adImgSrc(ad.mobile_img) || desk;
   const vid = adImgSrc(ad.video_url);
   const gal = Array.isArray(ad.gallery_imgs) ? ad.gallery_imgs.filter(Boolean) : [];
-  const clickAttr = `onclick="trackAdClick('${esc(ad.id)}','${title}','${esc(placement)}')"`;
-  const dataAttr = `data-ad-id="${esc(ad.id)}" data-ad-title="${title}" data-ad-placement="${esc(placement)}"`;
 
   if(opts.compact){
     const thumb = mob || desk;
@@ -3856,7 +4097,9 @@ function previewAdModal(id){
   m.setAttribute('aria-modal','true');
   m.innerHTML = `<div style="max-width:920px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Advertisement Preview</h3><button type="button" class="btn o" style="padding:5px 12px" id="adpx">Close</button></div>
-    <p class="sub" style="margin-bottom:12px">Homepage / Wedding Banner Preview:</p>
+    <p class="sub" style="margin-bottom:12px">Homepage Partner Preview</p>
+    ${renderJewelleryAd('homepage', { ad })}
+    <p class="sub" style="margin:18px 0 8px">Wedding Banner Preview</p>
     ${renderJewelleryAd('preview', { ad, wrapSection: false })}
     <p class="sub" style="margin:18px 0 8px">Product Page Compact Preview:</p>
     ${renderJewelleryAd('preview', { ad, compact: true })}
@@ -3869,7 +4112,7 @@ function previewAdModal(id){
 function editAdModal(id){
   const list = API ? (ADMC.ads || ADS) : (ST('ads_local') || [{ ...DEFAULT_AD }]);
   const existing = id ? list.find(x=>x.id===id) : null;
-  const ad = existing ? { ...existing } : { ...DEFAULT_AD, id:'', title:'', eyebrow:'Complete Your Traditional Look', description:'', cta_text:'Explore on Instagram', target_url:'https://www.instagram.com/elite_silver_jewelone/', placement:'all', desktop_img:null, mobile_img:null, video_url:null, gallery_imgs:[], is_active:true, start_date:'', end_date:'' };
+  const ad = existing ? { ...existing } : { ...DEFAULT_AD, id:'', title:'', eyebrow:'Sponsored Promotion', description:'', cta_text:'Learn more', target_url:'', placement:'homepage', desktop_img:null, mobile_img:null, video_url:null, gallery_imgs:[], is_active:true, start_date:'', end_date:'' };
   let deskData = ad.desktop_img || null;
   let mobData = ad.mobile_img || null;
   let vidData = ad.video_url || null;
@@ -3886,9 +4129,9 @@ function editAdModal(id){
     <label>Description</label><textarea id="ad_desc" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #d9c3b4;font:inherit">${esc(ad.description)}</textarea>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><label>CTA Button Text</label><input id="ad_cta" value="${esc(ad.cta_text)}"></div>
-      <div><label>Placement</label><select id="ad_pl"><option value="all" ${ad.placement==='all'?'selected':''}>All Placements</option><option value="homepage" ${ad.placement==='homepage'?'selected':''}>Homepage Hero Below</option><option value="wedding" ${ad.placement==='wedding'?'selected':''}>Wedding Collections</option><option value="product" ${ad.placement==='product'?'selected':''}>Saree Product Pages</option></select></div>
+      <div><label>Placement</label><select id="ad_pl"><option value="all" ${ad.placement==='all'?'selected':''}>All Placements</option><option value="homepage" ${ad.placement==='homepage'?'selected':''}>Homepage Promotions</option><option value="wedding" ${ad.placement==='wedding'?'selected':''}>Wedding Collections</option><option value="product" ${ad.placement==='product'?'selected':''}>Saree Product Pages</option></select></div>
     </div>
-    <label>External Destination URL</label><input id="ad_url" type="url" value="${esc(ad.target_url)}" placeholder="https://www.instagram.com/elite_silver_jewelone/">
+    <label>External Destination URL</label><input id="ad_url" type="url" value="${esc(ad.target_url)}" placeholder="https://">
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
       <div><label>Start Date (optional)</label><input id="ad_sd" type="date" value="${esc(ad.start_date||'')}"></div>
       <div><label>End Date (optional)</label><input id="ad_ed" type="date" value="${esc(ad.end_date||'')}"></div>
@@ -3905,7 +4148,7 @@ function editAdModal(id){
       ${vidData?'<button type="button" id="ad_vr" style="background:none;color:#b3122a;font-size:11px;margin-left:8px">Remove video</button>':''}
     </div>
     <div style="margin-top:8px">
-      <label>Approved Jewellery Gallery Photos (up to 6)</label>
+      <label>Promotion Photos (up to 6)</label>
       <input type="file" id="ad_gf" accept="image/*" multiple>
       <small id="ad_gs">${galData.length} photo(s) attached</small>
       ${galData.length?'<button type="button" id="ad_gr" style="background:none;color:#b3122a;font-size:11px;margin-left:8px">Clear gallery</button>':''}
@@ -3938,10 +4181,10 @@ function editAdModal(id){
   if($('#ad_gr')) $('#ad_gr').onclick = () => { galData = []; $('#ad_gs').textContent = 'Gallery cleared'; };
 
   const gather = () => ({
-    eyebrow: $('#ad_eye').value.trim() || 'Complete Your Traditional Look',
+    eyebrow: $('#ad_eye').value.trim() || 'Sponsored Promotion',
     title: $('#ad_title').value.trim(),
     description: $('#ad_desc').value.trim(),
-    cta_text: $('#ad_cta').value.trim() || 'Explore on Instagram',
+    cta_text: $('#ad_cta').value.trim() || 'Learn more',
     target_url: $('#ad_url').value.trim(),
     placement: $('#ad_pl').value,
     start_date: $('#ad_sd').value,
@@ -3955,7 +4198,9 @@ function editAdModal(id){
 
   $('#ad_prev').onclick = () => {
     const draft = { ...ad, ...gather(), id: ad.id || 'PREVIEW' };
-    $('#ad_prev_box').innerHTML = renderJewelleryAd('preview', { ad: draft, wrapSection: false });
+    $('#ad_prev_box').innerHTML = draft.placement === 'homepage'
+      ? renderJewelleryAd('homepage', { ad: draft })
+      : renderJewelleryAd('preview', { ad: draft, wrapSection: false });
   };
   $('#ad_cancel').onclick = () => m.remove();
   m.onkeydown = e => { if(e.key === 'Escape') m.remove(); };
@@ -4018,7 +4263,7 @@ async function initAPI(){
 /* ---------- router ---------- */
 let ready=false,lastK='',lastH='';
 function route(){const y0=scrollY,same=location.hash==lastH;const h=location.hash.slice(2).split('/'),app=$('#app'),k=h[0];let out='';if(API&&k=='admin'&&user&&user.role=='admin'&&!same)loadAdmin().then(()=>{if(location.hash.startsWith('#/admin'))route()}).catch(()=>{});
-document.body.classList.toggle('in',k!=='');clearInterval(auto);
+document.body.classList.toggle('in',k!=='');clearInterval(auto);clearInterval(homePromotionTimer);
 if(!k)out=home();else if(k=='c'){const rawSlug=h[1]||'sarees',slug=rawSlug=='suits'?'salwar':rawSlug;let c=CATS.find(x=>x[1]==slug);if(!c){const dec=decodeURIComponent(rawSlug).toLowerCase(),matched=P.filter(p=>(p.cat||'').toLowerCase()==dec||(p.cat||'').toLowerCase().replace(/[^a-z0-9]+/g,'-')==dec);const title=matched[0]?matched[0].cat:(dec.charAt(0).toUpperCase()+dec.slice(1));c=[title,slug,p=>(p.cat||'').toLowerCase()==dec||(p.cat||'').toLowerCase().replace(/[^a-z0-9]+/g,'-')==dec,'#5a0f2a,#2a0814'];}out=listing(c[0],P.filter(c[2]),c[1])}
 else if(k=='s'){const q=decodeURIComponent(h[1]||'');out=listing('Results for "'+q+'"',search(q),'s')}
 else if(k=='product')out=product(h[1]);else if(k=='cart')out=cartPage();else if(k=='checkout'){if(lastK!='checkout'&&ck.step==5)ck.step=0;out=checkout()}
@@ -4027,6 +4272,7 @@ else if(k=='login'||k=='register')out=auth(k=='register');else if(k=='forgot'||k
 else if(k=='p'&&PAGES[h[1]])out=`<div class="pg"><h2>${PAGES[h[1]][0]}</h2><div class="panel">${PAGES[h[1]][1]}</div></div>`;else out='<div class="pg"><h2>Page not found</h2></div>';
 const _ae=document.activeElement;const _aid=(_ae&&(_ae.tagName==='INPUT'||_ae.tagName==='TEXTAREA'||_ae.tagName==='SELECT'))?_ae.id:null;const _ass=_ae&&typeof _ae.selectionStart==='number'?_ae.selectionStart:null;const _ase=_ae&&typeof _ae.selectionEnd==='number'?_ae.selectionEnd:null;
 app.innerHTML=out;
+initHomePromotions(app.querySelector('[data-home-promotions]'));
 document.body.classList.toggle('has-pos-modal', !!(posPrintingBill || posPrintingReport));
 if(_aid){const _res=document.getElementById(_aid);if(_res){_res.focus();if(_ass!==null&&_ase!==null){try{_res.setSelectionRange(_ass,_ase)}catch(_){}}}}
 {const t=app.querySelector('.pg h2');if(t){const h1=document.createElement('h1');h1.className=t.className;h1.setAttribute('style',t.getAttribute('style')||'');h1.innerHTML=t.innerHTML;t.replaceWith(h1)}const hh=app.querySelector('h1');document.title=(hh?hh.textContent+' | ':'')+'Sreekrishna Textiles';if(lastH&&!same&&!_aid)app.focus({preventScroll:true})}if(k=='c'||k=='s'){const key=k=='s'?'s':h[1]||'sarees';bindF(key,()=>{const y=scrollY;route();scrollTo(0,y)})}
