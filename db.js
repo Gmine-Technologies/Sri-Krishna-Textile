@@ -227,6 +227,9 @@ async function init() {
       record_type VARCHAR(20) NOT NULL DEFAULT 'sale',
       subtotal DECIMAL(12,2) NOT NULL DEFAULT 0.00,
       discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+      discount_percent DECIMAL(5,2) NULL,
+      total_quantity INT NULL,
+      unit_price_total DECIMAL(14,2) NULL,
       tax_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
       final_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
       points_earned INT NOT NULL DEFAULT 0,
@@ -252,6 +255,7 @@ async function init() {
       product_sku_snapshot VARCHAR(50) NOT NULL,
       unit_price DECIMAL(12,2) NOT NULL,
       quantity INT NOT NULL DEFAULT 1,
+      discount_percent DECIMAL(5,2) NULL,
       line_total DECIMAL(12,2) NOT NULL,
       INDEX idx_item_purch (purchase_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -280,6 +284,19 @@ async function init() {
   try {
     await pool.query("ALTER TABLE purchases ADD COLUMN payment_method VARCHAR(50) DEFAULT 'Cash'");
   } catch (_) {}
+
+  for (const [table, column] of [
+    ['purchases', 'discount_percent DECIMAL(5,2) NULL'],
+    ['purchases', 'total_quantity INT NULL'],
+    ['purchases', 'unit_price_total DECIMAL(14,2) NULL'],
+    ['purchase_items', 'discount_percent DECIMAL(5,2) NULL']
+  ]) {
+    try {
+      await pool.query(`ALTER TABLE ${table} ADD COLUMN ${column}`);
+    } catch (error) {
+      if (error.code !== 'ER_DUP_FIELDNAME') throw error;
+    }
+  }
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS advertisements (

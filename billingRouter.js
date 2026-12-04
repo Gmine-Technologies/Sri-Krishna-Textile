@@ -844,6 +844,11 @@ router.patch('/api/purchases/:id/', authMiddleware, async (req, res) => {
     const newCustName = req.body.customer_name || req.body.name;
     const newCustPhone = req.body.customer_phone || req.body.phone;
     const newPayMode = req.body.payment_method || req.body.pay_mode || req.body.payMode;
+    const preserveLineItems = req.body.preserve_line_items === true;
+
+    if (preserveLineItems && newCustPhone && !/^\d{10}$/.test(newCustPhone)) {
+      throw new Error('Please enter a valid 10-digit phone number.');
+    }
 
     // 0. Update customer details if provided
     if (newCustName || newCustPhone) {
@@ -876,8 +881,12 @@ router.patch('/api/purchases/:id/', authMiddleware, async (req, res) => {
     if (newAmount !== undefined) {
       const decAmount = parseFloat(newAmount);
       if (isNaN(decAmount) || decAmount < 0) throw new Error('Amount cannot be negative.');
-      await conn.query('UPDATE purchases SET final_amount = ?, subtotal = ? WHERE id = ?', [decAmount, decAmount, purchase.id]);
-      await conn.query('UPDATE purchase_items SET unit_price = ?, line_total = ? WHERE purchase_id = ? LIMIT 1', [decAmount, decAmount, purchase.id]);
+      if (preserveLineItems || purchase.total_quantity != null) {
+        await conn.query('UPDATE purchases SET final_amount = ? WHERE id = ?', [decAmount, purchase.id]);
+      } else {
+        await conn.query('UPDATE purchases SET final_amount = ?, subtotal = ? WHERE id = ?', [decAmount, decAmount, purchase.id]);
+        await conn.query('UPDATE purchase_items SET unit_price = ?, line_total = ? WHERE purchase_id = ? LIMIT 1', [decAmount, decAmount, purchase.id]);
+      }
     }
 
     // 3. Points update
@@ -931,6 +940,11 @@ router.patch('/api/purchases/:id/', authMiddleware, async (req, res) => {
   }
 });
 
+function invoiceDiscountPercent(recorded, discount, gross) {
+  const percent = recorded == null ? (gross > 0 ? 100 * discount / gross : 0) : Number(recorded);
+  return Math.round(Math.max(0, Math.min(100, percent || 0)) * 100) / 100;
+}
+
 // POST /api/pos/sync-bills/ - Bidirectional sync between POS counter and MySQL database
 router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
   const { bills } = req.body;
@@ -938,12 +952,16 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
   const conn = await pool.getConnection();
   try {
     if (Array.isArray(bills) && bills.length > 0) {
+      await conn.beginTransaction();
       for (const b of bills) {
         if (!b || !b.id) continue;
         const invNum = String(b.id).trim();
         const [existing] = await conn.query('SELECT id FROM purchases WHERE invoice_number = ?', [invNum]);
         if (existing.length === 0) {
-          const phone = b.customer && b.customer.phone ? String(b.customer.phone).replace(/\D/g, '').slice(-10) : '9999999999';
+          const phone = String(b.customer?.phone ?? '');
+          if (!/^\d{10}$/.test(phone)) {
+            throw Object.assign(new Error('Please enter a valid 10-digit phone number.'), { status: 400 });
+          }
           const name = b.customer && b.customer.name ? String(b.customer.name).trim() : 'Store Customer';
           let custId = 1;
           const [cRows] = await conn.query('SELECT id, total_loyalty_points FROM customers WHERE phone_number = ?', [phone]);
@@ -959,29 +977,34 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
             await conn.query('UPDATE customers SET total_loyalty_points = total_loyalty_points + ? WHERE id = ?', [b.points || 0, custId]);
           }
 
-          const subtotal = Number(b.subtotal) || Number(b.finalAmount) || 0;
+          const subtotal = Number(b.subtotal ?? b.finalAmount) || 0;
           const discount = Number(b.discount) || 0;
-          const finalAmt = Number(b.finalAmount) || Math.max(0, subtotal - discount);
-          const points = Number(b.points) !== undefined ? Number(b.points) : Math.floor(finalAmt / 100);
+          const finalAmt = Number(b.finalAmount ?? Math.max(0, subtotal - discount));
+          const points = Number(b.points ?? Math.floor(finalAmt / 100));
           const payMode = b.payMode || b.payment_method || 'Cash';
           const createdAt = b.iso ? new Date(b.iso) : new Date();
+          const items = Array.isArray(b.items) && b.items.length > 0 ? b.items : [{ name: 'Store Garment', price: finalAmt, qty: 1 }];
+          const totalQuantity = items.reduce((total, it) => total + (Number(it.qty || it.quantity) || 1), 0);
+          const unitPriceTotal = items.reduce((total, it) => total + Math.round((Number(it.price) || 0) * 100), 0) / 100;
+          const discountPct = invoiceDiscountPercent(b.discountPct, discount, subtotal);
 
           const [pRes] = await conn.query(
-            `INSERT INTO purchases (invoice_number, customer_id, record_type, subtotal, discount_amount, tax_amount, final_amount, points_earned, status, created_by_id, payment_method, created_at)
-             VALUES (?, ?, 'sale', ?, ?, 0, ?, ?, 'completed', ?, ?, ?)`,
-            [invNum, custId, subtotal, discount, finalAmt, points, req.user.user_id, payMode, createdAt]
+            `INSERT INTO purchases (invoice_number, customer_id, record_type, subtotal, discount_amount, discount_percent, total_quantity, unit_price_total, tax_amount, final_amount, points_earned, status, created_by_id, payment_method, created_at)
+             VALUES (?, ?, 'sale', ?, ?, ?, ?, ?, 0, ?, ?, 'completed', ?, ?, ?)`,
+            [invNum, custId, subtotal, discount, discountPct, totalQuantity, unitPriceTotal, finalAmt, points, req.user.user_id, payMode, createdAt]
           );
           const pId = pRes.insertId;
 
           // Insert items
-          const items = Array.isArray(b.items) && b.items.length > 0 ? b.items : [{ name: 'Store Garment', price: finalAmt, qty: 1 }];
           for (const it of items) {
             const itPrice = Number(it.price) || 0;
             const itQty = Number(it.qty || it.quantity) || 1;
+            const grossPaise = Math.round(itPrice * itQty * 100);
+            const discountPaise = Math.min(grossPaise, Math.max(0, Math.round((Number(it.discount) || 0) * 100)));
             await conn.query(
-              `INSERT INTO purchase_items (purchase_id, product_name_snapshot, product_sku_snapshot, unit_price, quantity, line_total)
-               VALUES (?, ?, 'MANUAL', ?, ?, ?)`,
-              [pId, it.name || 'Store Item', itPrice, itQty, itPrice * itQty]
+              `INSERT INTO purchase_items (purchase_id, product_name_snapshot, product_sku_snapshot, unit_price, quantity, discount_percent, line_total)
+               VALUES (?, ?, 'MANUAL', ?, ?, ?, ?)`,
+              [pId, it.name || 'Store Item', itPrice, itQty, invoiceDiscountPercent(it.discountPct, discountPaise, grossPaise), (grossPaise - discountPaise) / 100]
             );
           }
 
@@ -997,6 +1020,7 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
           }
         }
       }
+      await conn.commit();
     }
 
     const [allPurchases] = await pool.query(
@@ -1009,11 +1033,15 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
     const itemsByPurchaseId = {};
     for (const item of allItems) {
       if (!itemsByPurchaseId[item.purchase_id]) itemsByPurchaseId[item.purchase_id] = [];
+      const gross = Number(item.unit_price) * Number(item.quantity);
+      const discount = item.product_sku_snapshot === 'MANUAL' ? Math.max(0, Math.round((gross - Number(item.line_total)) * 100) / 100) : 0;
       itemsByPurchaseId[item.purchase_id].push({
         id: item.product_id ? String(item.product_id) : 'MANUAL',
         name: item.product_name_snapshot,
         price: Number(item.unit_price),
-        qty: Number(item.quantity)
+        qty: Number(item.quantity),
+        discount,
+        discountPct: invoiceDiscountPercent(item.discount_percent, discount, gross)
       });
     }
 
@@ -1033,6 +1061,9 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
         items: pItems.length ? pItems : [{ name: 'Store Garment', price: Number(p.final_amount), qty: 1 }],
         subtotal: Number(p.subtotal),
         discount: Number(p.discount_amount),
+        discountPct: invoiceDiscountPercent(p.discount_percent, Number(p.discount_amount), Number(p.subtotal)),
+        totalQuantity: p.total_quantity == null ? null : Number(p.total_quantity),
+        unitPriceTotal: p.unit_price_total == null ? null : Number(p.unit_price_total),
         finalAmount: Number(p.final_amount),
         points: Number(p.points_earned),
         payMode: p.payment_method || 'Cash',
@@ -1042,8 +1073,9 @@ router.post('/api/pos/sync-bills/', authMiddleware, async (req, res) => {
 
     res.json({ success: true, count: billsMapped.length, bills: billsMapped });
   } catch (err) {
+    await conn.rollback();
     console.error('POS sync error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   } finally {
     conn.release();
   }
